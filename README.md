@@ -1,0 +1,23 @@
+# TruckDiag Pro
+
+Offline-first, diagnostics-only J1939 truck diagnostic application for Windows (Linux later), aimed at heavy
+trucks such as Renault Premium Lander, MAN TGA/TGS and Volvo FH.
+
+**Status: planning.** No application code exists yet. Each stage is first written as a prompt file, discussed
+with the owner, and only then built.
+
+## Where to start
+
+| File | What it is |
+|---|---|
+| [docs/00-original-spec.md](docs/00-original-spec.md) | The owner's original brief |
+| [docs/review-notes.md](docs/review-notes.md) | Critique of the original 11-phase order, risks, technology options |
+| [docs/stages/README.md](docs/stages/README.md) | Stage list, status table, rules for every stage, all open decisions |
+| `docs/stages/stage-NN-*.md` | One self-contained prompt per stage |
+| [CLAUDE.md](CLAUDE.md) | Project rules for Claude sessions (git identity, safety, workflow) |
+
+## What this app will never do
+
+No ECU flashing or programming, no security-access or immobilizer bypass, no automatic fault clearing, no
+automatic writes to a vehicle. Any write (such as DM3 "clear previously active faults") needs explicit
+confirmation every time. See `CLAUDE.md` → Safety rules.

@@ -1,7 +1,7 @@
-# Stage 09 — Circuit Test Assistant
+# Stage 10 — Circuit Test Assistant
 
-Branch: `stage/09-circuit-assistant` · Depends on: stage 07 (uses sessions, test plans, measurements) and
-stage 08 (optional profile links) · Can swap order with stage 10 · Read first: `CLAUDE.md`, spec §8.
+Branch: `stage/10-circuit-assistant` · Depends on: stage 08 (uses sessions, test plans, measurements) and
+stage 09 (optional profile links) · Can swap order with stage 11 · Read first: `CLAUDE.md`, spec §8.
 
 ## Open decisions
 - Template format — default **YAML templates** (same validation approach as profiles) so the owner can add
@@ -28,14 +28,14 @@ pass/fail against expected ranges, and writes a cautious automatic summary into 
   compare with a mechanical gauge; check signal wire for short to supply/ground; record; conclusion.
 - **Assistant UI** (Circuit assistant tab): choose component (from fault detail "test this circuit", from
   profile, or manual), walk steps, big numeric entry fields, live value panel showing the related SPN from
-  stage 05 next to the measurement, pass/fail/inconclusive per step with reason.
+  stage 06 next to the measurement, pass/fail/inconclusive per step with reason.
 - **Interpretation**: rule evaluation → step results → automatic fault summary (e.g. "5 V reference
   measured 0.2 V at the sensor connector: reference circuit open or ECU output not present — check wiring
-  between ECU and connector before any part replacement"). Uses stage 03 wording rules (no "defective").
+  between ECU and connector before any part replacement"). Uses stage 04 wording rules (no "defective").
 - Results saved as measurements + test steps in the current session's test plan.
 
 ## Scope out
-- Air/brake procedures (stage 10). Oscilloscope/automatic meter integration (future roadmap).
+- Air/brake procedures (stage 11). Oscilloscope/automatic meter integration (future roadmap).
 
 ## Files / modules to create
 `app/assistants/circuit/{schema,engine,summary}.py`, `app/assistants/circuit/templates/*.yaml`,

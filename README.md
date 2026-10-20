@@ -11,6 +11,7 @@ with the owner, and only then built.
 | File | What it is |
 |---|---|
 | [docs/00-original-spec.md](docs/00-original-spec.md) | The owner's original brief |
+| [docs/01-connector-module-request.md](docs/01-connector-module-request.md) | The owner's request for the diagnostic-connector and data-link module (9-pin Deutsch) |
 | [docs/review-notes.md](docs/review-notes.md) | Critique of the original 11-phase order, risks, technology options |
 | [docs/stages/README.md](docs/stages/README.md) | Stage list, status table, rules for every stage, all open decisions |
 | `docs/stages/stage-NN-*.md` | One self-contained prompt per stage |

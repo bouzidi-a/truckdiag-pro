@@ -2,7 +2,11 @@
 
 TruckDiag Pro is an offline-first, **diagnostics-only** J1939 truck diagnostic desktop app (Python + Qt),
 Windows first, Linux later. Owner: a truck-parts store/workshop in Algeria. Original brief:
-`docs/00-original-spec.md`. Stage plan: `docs/stages/README.md`.
+`docs/00-original-spec.md`; connector module request: `docs/01-connector-module-request.md`.
+Stage plan: `docs/stages/README.md`.
+
+Data path (keep these layers separate): physical connector → adapter cable → `HardwareInterface` →
+CAN frames (`CanFrameListener`) → J1939 (`J1939Parser`) → application.
 
 This project is separate from "TruckParts Manager" (C#/WPF, `Desktop\claude code`). Never touch that project.
 
@@ -35,6 +39,13 @@ Never commit with any other e-mail address. Never push or open PRs unless the ow
   **listen-only**. Read requests need one confirmation per connection; each write (DM3, DM11 only in v1)
   needs its own explicit confirmation, a clear warning, a saved scan/backup, a stable-power check and an audit
   log entry.
+- If the bus goes error-passive or bus-off, all transmissions stop and the user is notified; nothing re-arms
+  automatically. No frame is ever sent automatically to an unknown CAN ID.
+- Connection wizard, connector tests and bitrate auto-detect are passive (listen-only) only.
+- Deutsch pins A/B are vehicle battery ground/positive: never used to power an interface unless its
+  documentation permits 24 V. OEM-defined pins (e.g. H/J), CAN channels and connector locations are
+  "verify with OEM wiring diagram" unless a source is recorded. An interface electrical fault shows disconnect
+  guidance.
 - Fault memory cannot be cleared before the original scan is saved.
 - Every connection, scan, command and user action is written to the local audit log with a timestamp.
 - Simulation/training mode can never reach a real bus.

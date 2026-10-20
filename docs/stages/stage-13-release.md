@@ -1,6 +1,6 @@
-# Stage 12 — Release: integration tests, documentation, safety/legal docs, Windows installer
+# Stage 13 — Release: integration tests, documentation, safety/legal docs, Windows installer
 
-Branch: `stage/12-release` · Depends on: stages 00–11 · Read first: `CLAUDE.md`, spec §15, §17.
+Branch: `stage/13-release` · Depends on: stages 00–12 · Read first: `CLAUDE.md`, spec §15, §17.
 
 ## Open decisions
 - D7 Packaging — default **PyInstaller one-folder + Inno Setup** installer.
@@ -21,8 +21,10 @@ on a clean Windows 11 PC.
 - Performance check: 2,000 frames/s for 30 minutes on the simulator, memory stable, UI responsive.
 - **Documentation** (EN, FR where user-facing):
   - `README.md` — installation, quick start.
-  - `docs/user-manual.md` (EN + FR) — every tab, a full session walkthrough, training mode.
-  - `docs/developer-guide.md` — architecture, adding an adapter / protocol / profile / circuit template.
+  - `docs/user-manual.md` (EN + FR) — every tab, connecting to a truck (wizard, connector test, adapter
+    cables — built on `docs/connectors.md`), a full session walkthrough, training mode.
+  - `docs/developer-guide.md` — architecture (the six-layer data path: connector → cable → interface → CAN frame →
+    J1939 → application), adding an interface / connector / cable / protocol / profile / circuit template.
   - `docs/safety-and-legal.md` — diagnostics-only scope, what the app never does, write-command policy,
     data-source and licensing statement (SAE data, OEM data), user responsibilities, disclaimer.
   - `docs/roadmap.md` — future OEM-specific functions (UDS/KWP read-only, J1587, OEM fault tables with licences,

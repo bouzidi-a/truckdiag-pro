@@ -1,6 +1,6 @@
-# Stage 04 — Simulator scenarios, fault injection, training mode
+# Stage 05 — Simulator scenarios, fault injection, training mode
 
-Branch: `stage/04-simulator-training` · Depends on: stage 03 · Read first: `CLAUDE.md`, spec §11, §12, §13
+Branch: `stage/05-simulator-training` · Depends on: stage 04 · Read first: `CLAUDE.md`, spec §11, §12, §13
 (Learning mode).
 
 ## Open decisions
@@ -18,7 +18,7 @@ these scenarios.
   marked "requires OEM verification".
 - Simulated signals: each ECU broadcasts its periodic PGNs with values from a signal model (constant, ramp,
   sine, random walk, step, follow-another-signal). Raw encoding uses the same SPN definitions/scaling that
-  stage 05 will decode (define the encoding table here, minimal set; stage 05 extends it).
+  stage 06 will decode (define the encoding table here, minimal set; stage 06 extends it).
   Minimum: engine speed, vehicle speed, coolant temp, oil pressure, fuel rate, torque, battery potential,
   ambient temp, intake manifold pressure, exhaust temp, wheel speed, air pressure.
 - **Fault injection** (runtime and scripted): add/remove DTCs (active ↔ previously active, OC increments),
@@ -26,6 +26,10 @@ these scenarios.
   short to ground, short to battery, low supply voltage (battery potential drops, ECUs drop off below a
   threshold), communication failure (ECU stops sending), stale messages (PGN stops while others continue),
   intermittent fault (on/off pattern), bus errors / bus-off.
+- **Connection conditions in scenarios**: reuse the stage-03 simulated 9-pin Deutsch connection — connector
+  type, vehicle bitrate, ignition state, swapped CAN H/L, open cable, CAN2 present, interface-measured voltage —
+  so a scenario can start with a connection problem (e.g. "wrong bitrate", "ignition off") that the trainee must
+  find with the Connector Test screen.
 - **Scenario files** (`app/simulation/scenarios/*.yaml`): truck description, ECUs, signal models, timeline of
   events, learning objectives, expected findings, hints. Starter scenarios: (1) healthy truck; (2) SPN 102 FMI 3
   boost sensor shorted high; (3) low battery / no-start; (4) EBS wheel-speed sensor open circuit;
@@ -38,8 +42,8 @@ these scenarios.
 - Big persistent **SIMULATION / TRAINING** banner whenever a simulated adapter is connected.
 
 ## Scope out
-- Live-data dashboard UI (stage 05) — this stage produces the signals, stage 05 displays them.
-- Circuit/air-brake assistant steps (stages 09–10) — scenarios may already carry the data they will need.
+- Live-data dashboard UI (stage 06) — this stage produces the signals, stage 06 displays them.
+- Circuit/air-brake assistant steps (stages 10–11) — scenarios may already carry the data they will need.
 
 ## Files / modules to create
 `app/simulation/signals.py`, `app/simulation/injection.py`, `app/simulation/scenario.py` (Pydantic model +

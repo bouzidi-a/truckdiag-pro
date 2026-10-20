@@ -1,6 +1,6 @@
-# Stage 05 — Live data: decoding, staleness, dashboard, graphs, recording, export, playback
+# Stage 06 — Live data: decoding, staleness, dashboard, graphs, recording, export, playback
 
-Branch: `stage/05-live-data` · Depends on: stage 04 · Read first: `CLAUDE.md`, spec §3 (live parameters), §5.
+Branch: `stage/06-live-data` · Depends on: stage 05 · Read first: `CLAUDE.md`, spec §3 (live parameters), §5.
 
 ## Open decisions
 - D4 Graphs — default **PyQtGraph**.
@@ -29,11 +29,11 @@ signal-quality indicator, real-time graphs, and the ability to record a session,
 - **Signal quality** per signal: update rate vs expected, % of error/not-available values, gaps.
 - **Dashboard tab**: connection status, interface, bitrate, battery voltage, engine speed, vehicle speed,
   coolant, oil pressure, fuel pressure, boost pressure, EGR status, DPF/aftertreatment status (if available),
-  active fault count (from stage 03), warning-lamp status (DM1 lamps). Large readable tiles.
+  active fault count (from stage 04), warning-lamp status (DM1 lamps). Large readable tiles.
 - **Live data tab**: searchable table of all decoded signals with SA, value, unit, range, status, age, quality;
   select signals for graphing.
 - **Graphs tab**: PyQtGraph, multiple synchronized plots, time window selector, pause, cursor read-out,
-  export current graph as PNG (reused by PDF in stage 11).
+  export current graph as PNG (reused by PDF in stage 12).
 - **Recording**: record selected or all signals to the DB (`live_samples`, batched writes) linked to the raw CAN
   log; markers/annotations during recording.
 - **Export**: CSV and JSON for a recording (with units and status columns).
@@ -41,8 +41,8 @@ signal-quality indicator, real-time graphs, and the ability to record a session,
   speed into the same dashboard/graphs, clearly labelled PLAYBACK.
 
 ## Scope out
-- Profile-specific parameter lists (stage 08 adds per-brand lists on top of this).
-- Report graphs layout (stage 11).
+- Profile-specific parameter lists (stage 09 adds per-brand lists on top of this).
+- Report graphs layout (stage 12).
 
 ## Files / modules to create
 `app/protocols/j1939/signals.py`, `app/services/live_decoder.py`, `app/services/staleness.py`,

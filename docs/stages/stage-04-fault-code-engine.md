@@ -1,6 +1,6 @@
-# Stage 03 — Fault-code engine, SPN/FMI knowledge base, Fault codes tab, DM3 guard
+# Stage 04 — Fault-code engine, SPN/FMI knowledge base, Fault codes tab, DM3 guard
 
-Branch: `stage/03-fault-code-engine` · Depends on: stage 02 · Read first: `CLAUDE.md`, spec §4, §6 (clear
+Branch: `stage/04-fault-code-engine` · Depends on: stage 02 · Read first: `CLAUDE.md`, spec §4, §6 (clear
 rule), §11, §17.
 
 ## Open decisions
@@ -46,7 +46,7 @@ DM3 is possible only through the full write safety path.
   with checks, tools, safety warnings, related SPNs, references, source and verification status, user notes.
   Filter/sort; copy to clipboard.
 - **Scan snapshot**: "Save scan" stores the full DM1/DM2 result set + ECU list as an immutable snapshot
-  (`scan_snapshots`). Stage 07 builds the session workflow on top of it.
+  (`scan_snapshots`). Stage 08 builds the session workflow on top of it.
 - **DM3 (clear previously active DTCs)** through the write path:
   1. Button disabled unless: a scan snapshot of this connection is saved, connection is real or simulated and
      stable, battery voltage known and above threshold (from SPN 168 if received; otherwise user must confirm
@@ -57,8 +57,8 @@ DM3 is possible only through the full write safety path.
 - Simulated ECUs support DM3 (clear their DM2 list) so the full path is testable.
 
 ## Scope out
-- DM11 in the UI (unless owner decides). Live-data decoding (stage 05). Profile-specific OEM guidance
-  content (stage 08 adds brand rows). PDF (stage 11).
+- DM11 in the UI (unless owner decides). Live-data decoding (stage 06). Profile-specific OEM guidance
+  content (stage 09 adds brand rows). PDF (stage 12).
 
 ## Files / modules to create
 `app/models/knowledge.py`, `app/models/scan_snapshot.py`, `app/services/fault_engine.py`,

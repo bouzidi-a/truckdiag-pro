@@ -2,35 +2,36 @@
 
 Source: `docs/00-original-spec.md` §16. Written 2026-10-20 as input for the owner discussion.
 The stage list in `docs/stages/README.md` applies these recommendations; every point here is still open for
-discussion.
+discussion. Stage numbers below are those of the current 14-stage plan (after the
+connector stage 03 was inserted, see §4).
 
 ## 1. What is wrong or missing in the original order
 
 1. **The guided workflow (§6) and test plans have no phase.** Vehicle/session entry (VIN, complaint, conditions),
    the 13 guided steps, the rule "no clearing before the original scan is saved", test plans and repair records
    are part of the version-1 definition of done (§17), but none of the 11 phases builds them.
-   → New stage 07 "Vehicle sessions and guided workflow".
+   → New stage 08 "Vehicle sessions and guided workflow".
 2. **Real hardware comes last.** Real adapters are hidden inside phase 2 next to the simulator, but in practice
    they would only be tested on a truck in phase 11. If J1939 decoding is only tested against our own simulator,
    it will agree with our own mistakes.
-   → Simulator first (stage 01), real Windows adapters as their own stage (06) right after live data, so the
+   → Simulator first (stage 01), real Windows adapters as their own stage (07) right after live data, so the
    owner reads real DM1 and live values on a real truck in the middle of the project.
 3. **The simulator is one phase but has two very different parts.** A basic simulated bus is needed
    immediately (to test the CAN layer and J1939). Fault injection, low voltage, stale messages and training
    scenarios are needed later (to test live-data staleness and fault handling).
-   → Basic simulated bus in stage 01, simulated ECUs in stage 02, scenarios/training in stage 04.
+   → Basic simulated bus in stage 01, simulated ECUs in stage 02, scenarios/training in stage 05.
 4. **Fault-code work is split in the wrong place.** DM1/DM2 decoding (SPN/FMI/OC/CM bit fields) is protocol
    work and belongs with the J1939 parser. The knowledge part (descriptions, severity, checks, sources,
    DM3 guard) belongs right after it.
-   → Stage 02 decodes DTCs; stage 03 interprets them.
+   → Stage 02 decodes DTCs; stage 04 interprets them.
 5. **Phases 6 and 10 duplicate work.** "Renault Premium Lander profile" and later "MAN/Volvo profile structure"
    would build the profile system twice.
-   → One stage (08): schema + loader + validator + full Renault Premium Lander + MAN TGA/TGS and Volvo FH skeletons.
+   → One stage (09): schema + loader + validator + full Renault Premium Lander + MAN TGA/TGS and Volvo FH skeletons.
 6. **Phase 1 should not create the whole database.** Designing all 16 tables (§14) before the features exist
    produces a schema that will be wrong. → Stage 00 creates the DB, migrations and audit log only; every later
    stage adds its own tables through a migration.
 7. **Phase 11 mixes three things.** Tests must be written in every stage (not at the end); documentation grows
-   per stage; only packaging, the user manual and the final integration run stay in the last stage (12).
+   per stage; only packaging, the user manual and the final integration run stay in the last stage (13).
 
 ## 2. Risks
 
@@ -71,3 +72,34 @@ discussion.
 | Profiles | YAML + Pydantic validation | JSON | Comments allowed, easier for the owner to edit by hand |
 | Packaging | PyInstaller one-folder + Inno Setup | Nuitka, Briefcase | Most proven with Qt on Windows |
 | Python | 3.12 | 3.11 / 3.13 | Stable; all libraries above support it |
+
+## 4. Connector module request (added 2026-10-20)
+
+Source: `docs/01-connector-module-request.md`. How it was folded into the plan:
+
+- **New stage 03** "Diagnostic connector, adapter cable, connection wizard, connector test", placed right after the
+  J1939 core because its connection tests need Address Claimed, ECU discovery and DM1 detection. All later stages
+  were renumbered (+1); the plan now has 14 stages.
+- The request's six-layer data path is made explicit: `HardwareInterface` and `CanFrameListener` (stage 01),
+  `J1939Parser` (stage 02), connector and cable models (stage 03). Stage 01's Connect tab is kept thin and is
+  replaced by the "Connection & Connector" page in stage 03.
+- The request's safety rules were added to the transmit guard (stage 01: error-passive/bus-off stops all
+  transmissions, no automatic re-arm, no writes to unknown CAN IDs, bitrate/channel changes audited) and to
+  `CLAUDE.md`.
+- Real interface capabilities (channel, termination, voltage measurement, electrical-fault reporting) are
+  implemented in stage 07; profile connector sections in stage 09; connector/cable in the PDF in stage 12;
+  user manual and developer guide in stage 13.
+
+**Important risk — which connector the owner's trucks actually have (open decision D17).** The SAE J1939
+9-pin Deutsch connector is mainly a North American standard. European heavy trucks such as Renault Premium
+Lander, MAN TGA/TGS and Volvo FH commonly have a 16-pin OBD-style diagnostic socket (and some older vehicles
+OEM-specific connectors). The plan therefore models the 9-pin Deutsch fully as requested, adds the 16-pin and
+OEM-specific connectors as placeholder definitions with every pin marked "verify with OEM wiring diagram", and
+makes "which connector is on this truck" the first line of the real-truck checklist in stage 07. No pinout is
+written for those connectors until the owner provides a sourced one. The owner may decide to give the 16-pin
+connector full support in stage 03.
+
+Other points to confirm: the DB9 cable preset (D18) against the owner's real cable; the voltage thresholds (D19);
+never powering an interface from pin B unless its documentation permits 24 V (D20). The exact Type 1 / Type 2
+mating rule is written into `docs/connectors.md` only with a source (SAE J1939-13); otherwise it is marked
+"requires verification".

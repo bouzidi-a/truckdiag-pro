@@ -14,6 +14,9 @@ previously active (DM2) DTCs into structured objects. Simulated engine, gearbox 
 The spec's reference is SAE J1939; every PGN/SPN constant used here gets a comment with its source.
 
 ## Scope in
+- Entry point: a **`J1939Parser` service** (`app/protocols/j1939/parser.py`) — layer 5 of the six-layer data
+  path (`docs/01-connector-module-request.md` §3). It subscribes to the `CanFrameListener` (layer 4) and
+  publishes `J1939Message` objects to the application layer; it never touches the hardware interface directly.
 - **Identifier parsing** (`app/protocols/j1939/identifier.py`): priority (bits 26–28), EDP, DP, PF, PS, SA;
   PDU1 (PF < 240 → PS is destination address, PGN low byte = 0) vs PDU2 (PF ≥ 240 → PS is group extension);
   build IDs back from fields. Global address 0xFF, null address 0xFE.
@@ -42,13 +45,13 @@ The spec's reference is SAE J1939; every PGN/SPN constant used here gets a comme
   answers Address Claimed, sends periodic DM1 (with 0–n DTCs, configurable), answers DM2 / Component ID
   requests, uses BAM for multi-packet DM1.
 - **GUI**: Connect tab gets a "Network" panel — ECU list (SA, name, identification). A temporary simple DTC list
-  per ECU (SPN, FMI, OC, CM, active/previous, lamps) — the full Fault codes tab comes in stage 03.
+  per ECU (SPN, FMI, OC, CM, active/previous, lamps) — the full Fault codes tab comes in stage 04.
 - "Enable read requests" button showing the confirmation dialog (text in EN/FR explaining exactly which
   messages will be sent); level shown in status bar.
 
 ## Scope out
-- SPN/FMI descriptions, severity, interpretation (stage 03). DM3/DM11 writes (stage 03).
-- Live parameter decoding (stage 05). Proprietary/OEM protocols, UDS, KWP, J1587 (not in v1).
+- SPN/FMI descriptions, severity, interpretation (stage 04). DM3/DM11 writes (stage 04).
+- Live parameter decoding (stage 06). Proprietary/OEM protocols, UDS, KWP, J1587 (not in v1).
 
 ## Files / modules to create
 `app/protocols/j1939/identifier.py`, `message.py`, `transport.py`, `name.py`, `address_claim.py`,

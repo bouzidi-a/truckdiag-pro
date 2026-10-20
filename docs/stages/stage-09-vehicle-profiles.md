@@ -1,6 +1,6 @@
-# Stage 08 — Vehicle profiles: YAML system, Renault Premium Lander, MAN TGA/TGS and Volvo FH skeletons
+# Stage 09 — Vehicle profiles: YAML system, Renault Premium Lander, MAN TGA/TGS and Volvo FH skeletons
 
-Branch: `stage/08-vehicle-profiles` · Depends on: stage 07 · Read first: `CLAUDE.md`, spec §7, §17
+Branch: `stage/09-vehicle-profiles` · Depends on: stage 08 · Read first: `CLAUDE.md`, spec §7, §17
 (no invented OEM data).
 
 ## Open decisions
@@ -19,17 +19,25 @@ facts that can be sourced. (Merges original phases 6 and 10.)
   families (e.g. DXi 11 / DXi 13 for Premium Lander), gearbox families, selection rules (VIN pattern / user
   choice / configuration answer), ECU list (name, expected J1939 SA if known, function, optional), diagnostic
   connector location (text + optional image path), CAN topology (buses, bitrates, gateway notes), known
-  communication modules, common live parameters (SPN references to stage 05 signals), common fault-code
-  references (links into stage 03 guidance with brand-specific rows), safety notes, typical workflows
+  communication modules, common live parameters (SPN references to stage 06 signals), common fault-code
+  references (links into stage 04 guidance with brand-specific rows), safety notes, typical workflows
   (named sequences of checks, e.g. low-power, no-start, air-pressure), documentation references.
   **Every fact field has a sibling `source` and `verification` (`verified` / `requires_oem_verification` /
   `workshop_experience`).**
+- **Connector section** in every profile (from the owner's connector request, `docs/01-connector-module-request.md`
+  §6): expected diagnostic connector type (reference to a stage-03 `DiagnosticConnector` id), connector location,
+  primary J1939 CAN channel (pins + bitrate), possible secondary CAN channels, typical bitrate, adapter-cable
+  requirements (reference to stage-03 `AdapterCable` ids), ignition requirements for diagnosis, safety notes,
+  known OEM-specific differences. All of it `source` + `verification`; connector location, CAN topology and
+  OEM-specific pins default to **"verify with OEM wiring diagram"**. The stage-03 wizard pre-selects connector,
+  cable, channel and bitrate from the vehicle's profile (user confirms), and `DiagnosticConnector.vehicle_profiles`
+  is filled from the profiles.
 - **Loader/validator**: loads `profiles/*.yaml` + user profiles from the data dir; clear validation errors with
   file/line; a CLI `python -m app.profiles validate <file>`.
 - **Profile editor** (simple form + "open YAML in editor" + reload) in the Vehicle profile tab; user copies
   override shipped ones, never edit shipped files in place.
-- **Integration**: vehicle record (stage 07) selects a profile (auto-suggest from make/model/VIN, user
-  confirms); ECU discovery compares found vs expected ECUs (missing ECU → communication fault class in stage 03);
+- **Integration**: vehicle record (stage 08) selects a profile (auto-suggest from make/model/VIN, user
+  confirms); ECU discovery compares found vs expected ECUs (missing ECU → communication fault class in stage 04);
   dashboard/live table offer the profile's parameter list; fault detail shows brand-specific guidance rows
   with their source; workflow stepper can load the profile's typical workflows as test-plan templates.
 - **Profiles shipped**:
@@ -61,6 +69,8 @@ Migration: `vehicle_profiles` (id, key, brand, model_family, version, file_path,
 
 ## Tests required
 - Schema validation of all shipped profiles; a test fails if any fact lacks source/verification.
+- Every profile's connector section references existing connector/cable ids; OEM pins, channels and locations
+  without a source carry "verify with OEM wiring diagram"; wizard pre-selection from a profile works.
 - Invalid YAML / wrong types produce readable errors with location.
 - Matcher: suggestion from make/model/VIN; user override.
 - Expected-vs-found ECU comparison with a simulator scenario matching the Renault profile.

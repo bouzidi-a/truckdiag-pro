@@ -1,6 +1,6 @@
-# Stage 10 — Air-system and brake assistant
+# Stage 11 — Air-system and brake assistant
 
-Branch: `stage/10-air-brake-assistant` · Depends on: stage 07 (stage 09 optional) · Read first: `CLAUDE.md`,
+Branch: `stage/11-air-brake-assistant` · Depends on: stage 08 (stage 10 optional) · Read first: `CLAUDE.md`,
 spec §9, §11.
 
 ## Open decisions
@@ -28,10 +28,10 @@ structured records saved into the session — always behind a strong safety chec
   vs limit.
 - **Brake-chamber stroke record**: per wheel position, chamber type/size, measured stroke, limit, result.
 - **Slack-adjuster measurement record**: per wheel, type (automatic/manual), free stroke, notes.
-- **Wheel-speed sensor test**: links to the stage 09 wheel-speed template + live wheel speeds (EBC2) while
+- **Wheel-speed sensor test**: links to the stage 10 wheel-speed template + live wheel speeds (EBC2) while
   rotating the wheel.
 - **EBS fault review**: filter the Fault codes view to the brake system (SA 0x0B etc. + profile EBS ECUs).
-- All results stored as measurements/test steps in the session; summary with the stage 03 wording rules.
+- All results stored as measurements/test steps in the session; summary with the stage 04 wording rules.
 
 ## Scope out
 - Any actuation of valves or ECU-controlled tests (would be writes/routines — not in v1).
@@ -53,7 +53,7 @@ Migration: `air_brake_tests` (id, session_id, type, started_at, finished_at, dat
 ## Tests required
 - Safety gate blocks every procedure until confirmed; confirmation audited; expiry works (fake clock).
 - Timers with fake clock: build-up and leak-down calculations and pass/fail.
-- Live pressure tracking from a simulator scenario (air-pressure build-up slow scenario from stage 04).
+- Live pressure tracking from a simulator scenario (air-pressure build-up slow scenario from stage 05).
 - Records: stroke/slack per wheel, limits by chamber type.
 - Warning text present in EN and FR.
 

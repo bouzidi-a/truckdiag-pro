@@ -1,6 +1,6 @@
-# Stage 11 — PDF reports and report search
+# Stage 12 — PDF reports and report search
 
-Branch: `stage/11-pdf-reports` · Depends on: stages 07–10 · Read first: `CLAUDE.md`, spec §10.
+Branch: `stage/12-pdf-reports` · Depends on: stages 08–11 · Read first: `CLAUDE.md`, spec §10.
 
 ## Open decisions
 - D5 PDF library — default **ReportLab**.
@@ -13,10 +13,11 @@ One-click professional PDF report for a diagnostic session, stored locally and s
 
 ## Scope in
 - **Report content** (spec §10): workshop and technician name, VIN, make/model/year/engine/gearbox, date/time,
-  interface type, connection status, battery voltage, complaint, full fault table with active / previously
+  interface type, connector type, adapter cable, CAN channel and bitrate (from the stage-03 connection
+  profile), connection status and connector-test results, battery voltage, complaint, full fault table with active / previously
   active separation (SPN, FMI, OC, ECU, description, severity; source/verification note where relevant),
   original vs post-repair scan comparison, live-data snapshot (selected values with units/status), graphs (PNG
-  from stage 05 widgets), measurements (circuit and air/brake), technician notes, recommended next steps,
+  from stage 06 widgets), measurements (circuit and air/brake), technician notes, recommended next steps,
   parts replaced, repairs performed, post-repair verification and road test, signature fields (technician,
   customer), training watermark for training sessions, page numbers, report id.
 - Fixed disclaimer: fault codes indicate what the ECU reported; they do not by themselves prove a component is

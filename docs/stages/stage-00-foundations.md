@@ -35,7 +35,7 @@ migrated SQLite database. Everything later stages need as plumbing exists and is
   indexes on ts and session_id. SQLite in WAL mode, foreign keys on.
 - i18n: language files (`app/i18n/en.json`, `fr.json` or Qt `.ts` — choose one and document it), a `tr()`
   helper, live language switch without restart if practical (restart acceptable, document it).
-- GUI shell (PySide6): main window, tabs from spec §13 as placeholders — Dashboard, Connect, Vehicle profile,
+- GUI shell (PySide6): main window, tabs from spec §13 as placeholders — Dashboard, Connection & Connector, Vehicle profile,
   Fault codes, Live data, Graphs, Circuit assistant, Air/brake assistant, Test plan, Reports, Settings,
   Learning mode. Status bar with connection-state placeholder ("Not connected") and a permanent
   **mode indicator** (later shows SIMULATION / LISTEN-ONLY / READ REQUESTS / WRITE ARMED).

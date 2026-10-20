@@ -1,6 +1,6 @@
-# Stage 07 — Vehicle sessions, guided workflow, test plans, repairs
+# Stage 08 — Vehicle sessions, guided workflow, test plans, repairs
 
-Branch: `stage/07-sessions-workflow` · Depends on: stage 06 · Read first: `CLAUDE.md`, spec §6, §10 (what a
+Branch: `stage/08-sessions-workflow` · Depends on: stage 07 · Read first: `CLAUDE.md`, spec §6, §10 (what a
 report needs), §11, §14.
 
 ## Open decisions
@@ -9,7 +9,7 @@ report needs), §11, §14.
 - Technician accounts: default **simple technician name list** (no passwords; local app).
 
 ## Goal
-Turn the tools from stages 01–06 into a real workshop job: one diagnostic session per vehicle visit, with
+Turn the tools from stages 01–07 into a real workshop job: one diagnostic session per vehicle visit, with
 vehicle data, complaint, the guided steps from spec §6, a test plan, measurements, repairs and the post-repair
 check. This stage was missing from the original phase list.
 
@@ -23,24 +23,24 @@ check. This stage was missing from the original phase list.
 - **Guided workflow** (stepper panel, each step records who/when/result/notes):
   pre-scan → battery-voltage check → full-system scan → active fault review → historical fault review →
   live-data capture → fault prioritization → test-plan creation → measurement recording → repair confirmation →
-  post-repair scan → road-test validation → report (report generation itself in stage 11; this step just
+  post-repair scan → road-test validation → report (report generation itself in stage 12; this step just
   marks the session ready for report).
 - **Strict safety rules**: (1) clearing fault memory (DM3) is impossible until the session's original
-  (pre-repair) scan snapshot is saved — link stage 03's snapshot to the session and enforce it; (2) the
+  (pre-repair) scan snapshot is saved — link stage 04's snapshot to the session and enforce it; (2) the
   post-repair scan is stored as a separate snapshot and compared with the original (new / cleared / still present).
 - **Fault prioritization**: order faults by severity, active vs previous, lamps, OC; user can reorder; reasons stored.
 - **Test plans**: per session, list of test steps (from fault guidance checks, or free text, later from the
   circuit/air-brake assistants), each with expected result, actual result, pass/fail/inconclusive, measurement
   links. Test plan tab.
 - **Measurements** (generic): name, value, unit, expected range, method (multimeter, pressure gauge, …), linked
-  to a test step; stages 09/10 add specialized templates on top.
+  to a test step; stages 10/11 add specialized templates on top.
 - **Repairs**: work performed, parts replaced (part number, description, quantity — free text, optional link
   to a future parts catalogue), technician, time.
 - Session list with search (VIN, date, technician, complaint, fault code).
 
 ## Scope out
-- PDF generation (stage 11). Vehicle profile selection logic (stage 08 hooks into the vehicle record).
-- Circuit and air/brake templates (stages 09, 10).
+- PDF generation (stage 12). Vehicle profile selection logic (stage 09 hooks into the vehicle record).
+- Circuit and air/brake templates (stages 10, 11).
 
 ## Files / modules to create
 `app/models/{vehicle,session,workflow,test_plan,measurement,repair}.py`, `app/services/session_service.py`,
@@ -64,7 +64,7 @@ nullable before.
 - DM3 blocked until original snapshot saved in this session (integration with simulator).
 - Scan comparison: new / cleared / still present.
 - Test plan creation from fault guidance; measurement pass/fail by range.
-- Migration up/down with existing stage 01–05 data.
+- Migration up/down with existing stage 01–07 data.
 
 ## Definition of done
 On the simulator (scenario "SPN 102 FMI 3"): create vehicle + session, walk all steps, build a test plan from the

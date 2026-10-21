@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local runtime data (the real data folder is %LOCALAPPDATA%\TruckDiagPro)
+*.db
+*.db-wal
+*.db-shm
+*.log
+databases/*
+!databases/README.md
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db

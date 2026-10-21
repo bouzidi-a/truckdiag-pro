@@ -1,0 +1,54 @@
+import os
+
+# Qt must not need a real screen in tests.
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+from app import i18n  # noqa: E402
+from app.core import paths  # noqa: E402
+from app.core.config import AppSettings  # noqa: E402
+from app.core.context import AppContext  # noqa: E402
+from app.services.audit import AuditService  # noqa: E402
+from app.services.db import Database  # noqa: E402
+
+
+@pytest.fixture
+def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    folder = tmp_path / "data"
+    monkeypatch.setenv(paths.DATA_DIR_ENV, str(folder))
+    return paths.data_dir()
+
+
+@pytest.fixture
+def db(data_dir: Path):
+    database = Database(paths.database_path(data_dir))
+    database.migrate()
+    yield database
+    database.dispose()
+
+
+@pytest.fixture
+def audit(db: Database) -> AuditService:
+    return AuditService(db)
+
+
+@pytest.fixture
+def context(data_dir: Path, db: Database, audit: AuditService) -> AppContext:
+    return AppContext(
+        data_dir=data_dir,
+        settings_path=paths.settings_path(data_dir),
+        settings=AppSettings(),
+        db=db,
+        audit=audit,
+    )
+
+
+@pytest.fixture(autouse=True)
+def english_ui():
+    """Every test starts in English and leaves the UI language as it found it."""
+    i18n.set_language("en")
+    yield
+    i18n.set_language("en")

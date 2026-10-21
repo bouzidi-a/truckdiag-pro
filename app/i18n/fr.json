@@ -1,0 +1,57 @@
+{
+  "_meta": {"name": "Français", "direction": "ltr"},
+
+  "app.title": "TruckDiag Pro",
+
+  "menu.file": "&Fichier",
+  "menu.file.quit": "&Quitter",
+  "menu.help": "&Aide",
+  "menu.help.about": "À &propos de TruckDiag Pro",
+
+  "status.not_connected": "Non connecté",
+  "mode.no_bus": "AUCUNE CONNEXION BUS",
+
+  "tab.dashboard": "Tableau de bord",
+  "tab.dashboard.description": "Vue d'ensemble de la connexion, des principales valeurs en direct, des témoins et des défauts actifs.",
+  "tab.connection": "Connexion et connecteur",
+  "tab.connection.description": "Choisir le connecteur de diagnostic, le câble adaptateur, l'interface, le canal et le débit, puis se connecter au camion.",
+  "tab.vehicle_profile": "Profil véhicule",
+  "tab.vehicle_profile.description": "Familles de camions (Renault Premium Lander, MAN TGA/TGS, Volvo FH …) : calculateurs attendus, connecteur, paramètres.",
+  "tab.fault_codes": "Codes défauts",
+  "tab.fault_codes.description": "Codes défauts actifs et précédemment actifs, avec leur signification générale et les premiers contrôles à faire.",
+  "tab.live_data": "Données en direct",
+  "tab.live_data.description": "Paramètres en direct avec unités, plages valides et marquage des valeurs périmées.",
+  "tab.graphs": "Graphiques",
+  "tab.graphs.description": "Graphiques en temps réel des paramètres sélectionnés.",
+  "tab.circuit_assistant": "Assistant circuits",
+  "tab.circuit_assistant.description": "Tests électriques pas à pas des capteurs et actionneurs.",
+  "tab.air_brake": "Assistant air/freins",
+  "tab.air_brake.description": "Contrôles de pression d'air, de fuite, des cylindres de frein et des régleurs, après une liste de sécurité.",
+  "tab.test_plan": "Plan de test",
+  "tab.test_plan.description": "Étapes de la session de diagnostic, tests, mesures et réparations.",
+  "tab.reports": "Rapports",
+  "tab.reports.description": "Rapports PDF, recherche par VIN, date, technicien, code défaut et réclamation.",
+  "tab.settings": "Paramètres",
+  "tab.learning": "Mode apprentissage",
+  "tab.learning.description": "S'entraîner au diagnostic sur des camions simulés, sans risque pour un vrai véhicule.",
+
+  "placeholder.coming": "Cet écran sera réalisé à l'étape {stage}.",
+
+  "settings.title": "Paramètres",
+  "settings.language": "Langue",
+  "settings.theme": "Thème",
+  "settings.theme.dark": "Sombre",
+  "settings.theme.light": "Clair",
+  "settings.stale_timeout": "Délai de valeur périmée",
+  "settings.stale_timeout.help": "Une valeur en direct non reçue dans ce délai est affichée comme « périmée », jamais comme actuelle.",
+  "settings.seconds_suffix": " s",
+  "settings.data_folder": "Dossier de données",
+  "settings.open_folder": "Ouvrir le dossier",
+  "settings.saved_note": "Les modifications sont enregistrées immédiatement.",
+  "settings.invalid_value": "Cette valeur n'est pas autorisée : {error}",
+
+  "about.title": "À propos de TruckDiag Pro",
+  "about.text": "<h3>TruckDiag Pro {version}</h3><p>Application de diagnostic hors ligne pour poids lourds (SAE J1939).</p><p><b>Diagnostic uniquement.</b> Cette application ne programme ni ne flashe jamais les calculateurs, ne contourne jamais l'accès sécurisé, les mots de passe ou les antidémarrages, n'efface jamais les codes défauts automatiquement et n'écrit jamais dans un véhicule sans votre confirmation explicite.</p><p>Les codes défauts indiquent ce qu'un calculateur a signalé. À eux seuls, ils ne prouvent pas qu'un composant est défectueux.</p>",
+
+  "dialog.error": "Erreur"
+}

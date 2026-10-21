@@ -3,8 +3,23 @@
 Offline-first, diagnostics-only J1939 truck diagnostic application for Windows (Linux later), aimed at heavy
 trucks such as Renault Premium Lander, MAN TGA/TGS and Volvo FH.
 
-**Status: planning.** No application code exists yet. Each stage is first written as a prompt file, discussed
-with the owner, and only then built.
+**Status:** stage 00 (foundations) built and awaiting owner review. Each stage is first written as a prompt
+file, discussed with the owner, and only then built. See [CHANGELOG.md](CHANGELOG.md).
+
+## Run it (development, Windows)
+
+Requires Python 3.12.
+
+```bash
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m app
+```
+
+Run the tests with `.venv\Scripts\python -m pytest`.
+
+User data (settings, database, logs) is stored in `%LOCALAPPDATA%\TruckDiagPro`. Set the environment variable
+`TRUCKDIAG_DATA_DIR` to use another folder.
 
 ## Where to start
 

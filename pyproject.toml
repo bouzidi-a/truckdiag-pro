@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truckdiag-pro"
+version = "0.1.0"
+description = "Offline-first, diagnostics-only J1939 truck diagnostic application"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+authors = [{ name = "bouzidi-a" }]
+dependencies = [
+    "PySide6==6.12.0",
+    "SQLAlchemy==2.1.6",
+    "alembic==1.20.0",
+    "pydantic==2.14.1",
+    "platformdirs==4.13.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-qt==4.5.0",
+    "pytest-cov==7.1.0",
+]
+
+[project.gui-scripts]
+truckdiag = "app.main:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["i18n/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+qt_api = "pyside6"

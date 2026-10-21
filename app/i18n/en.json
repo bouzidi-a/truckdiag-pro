@@ -1,0 +1,57 @@
+{
+  "_meta": {"name": "English", "direction": "ltr"},
+
+  "app.title": "TruckDiag Pro",
+
+  "menu.file": "&File",
+  "menu.file.quit": "&Quit",
+  "menu.help": "&Help",
+  "menu.help.about": "&About TruckDiag Pro",
+
+  "status.not_connected": "Not connected",
+  "mode.no_bus": "NO BUS CONNECTION",
+
+  "tab.dashboard": "Dashboard",
+  "tab.dashboard.description": "Overview of the connection, key live values, warning lamps and active faults.",
+  "tab.connection": "Connection & Connector",
+  "tab.connection.description": "Choose the diagnostic connector, adapter cable, interface, channel and bitrate, then connect to the truck.",
+  "tab.vehicle_profile": "Vehicle profile",
+  "tab.vehicle_profile.description": "Truck families (Renault Premium Lander, MAN TGA/TGS, Volvo FH …): expected ECUs, connector, parameters.",
+  "tab.fault_codes": "Fault codes",
+  "tab.fault_codes.description": "Active and previously active fault codes with their general meaning and what to check first.",
+  "tab.live_data": "Live data",
+  "tab.live_data.description": "Live parameters with units, valid ranges and stale-value marking.",
+  "tab.graphs": "Graphs",
+  "tab.graphs.description": "Real-time graphs of selected parameters.",
+  "tab.circuit_assistant": "Circuit assistant",
+  "tab.circuit_assistant.description": "Step-by-step electrical tests of sensors and actuators.",
+  "tab.air_brake": "Air/brake assistant",
+  "tab.air_brake.description": "Air-pressure, leak-down, brake-chamber and slack-adjuster checks behind a safety checklist.",
+  "tab.test_plan": "Test plan",
+  "tab.test_plan.description": "Diagnostic session steps, tests, measurements and repairs.",
+  "tab.reports": "Reports",
+  "tab.reports.description": "PDF reports, searchable by VIN, date, technician, fault code and complaint.",
+  "tab.settings": "Settings",
+  "tab.learning": "Learning mode",
+  "tab.learning.description": "Practise diagnosis on simulated trucks with no risk to a real vehicle.",
+
+  "placeholder.coming": "This screen will be built in stage {stage}.",
+
+  "settings.title": "Settings",
+  "settings.language": "Language",
+  "settings.theme": "Theme",
+  "settings.theme.dark": "Dark",
+  "settings.theme.light": "Light",
+  "settings.stale_timeout": "Stale value timeout",
+  "settings.stale_timeout.help": "A live value not received within this time is shown as \"stale\", never as current.",
+  "settings.seconds_suffix": " s",
+  "settings.data_folder": "Data folder",
+  "settings.open_folder": "Open folder",
+  "settings.saved_note": "Changes are saved immediately.",
+  "settings.invalid_value": "This value is not allowed: {error}",
+
+  "about.title": "About TruckDiag Pro",
+  "about.text": "<h3>TruckDiag Pro {version}</h3><p>Offline truck diagnostic application for heavy vehicles (SAE J1939).</p><p><b>Diagnostics only.</b> This application never programs or flashes ECUs, never bypasses security access, passwords or immobilizers, never clears fault codes automatically and never writes to a vehicle without your explicit confirmation.</p><p>Fault codes show what an ECU reported. They do not by themselves prove that a component is defective.</p>",
+
+  "dialog.error": "Error"
+}

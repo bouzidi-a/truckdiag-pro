@@ -7,6 +7,7 @@ from pathlib import Path
 
 from app.core.config import AppSettings
 from app.services.audit import AuditService
+from app.services.connection import ConnectionManager
 from app.services.db import Database
 
 
@@ -17,3 +18,4 @@ class AppContext:
     settings: AppSettings
     db: Database
     audit: AuditService
+    connection: ConnectionManager

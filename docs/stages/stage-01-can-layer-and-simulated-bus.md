@@ -2,8 +2,12 @@
 
 Branch: `stage/01-can-layer` · Depends on: stage 00 · Read first: `CLAUDE.md`, spec §2, §11, §12.
 
-## Open decisions
-- D9 Transmit policy — default **three levels** (listen-only default / read requests / write), see below.
+## Decisions
+- **D9 Transmit policy — owner decision 2026-10-21: listen-only for now.** Stage 01 builds only level 0
+  (LISTEN_ONLY): the transmit guard refuses and audits every frame, and interfaces have no transmit method.
+  Levels 1 (read requests) and 2 (write) described below are **not built**; they come back for discussion
+  before any stage that needs them (stage 02 needs read requests for DM2, ECU identification and address
+  claim — without them stage 02 works passively only).
 
 ## Goal
 A hardware-independent CAN layer that the rest of the app talks to, a simulated bus to develop and test

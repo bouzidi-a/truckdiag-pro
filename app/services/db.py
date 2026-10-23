@@ -38,7 +38,11 @@ class Database:
     def __init__(self, path: Path) -> None:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.engine: Engine = create_engine(URL.create("sqlite", database=str(path)))
+        # The CAN listener thread writes audit entries too; each pooled connection is used by one thread at a time.
+        self.engine: Engine = create_engine(
+            URL.create("sqlite", database=str(path)),
+            connect_args={"check_same_thread": False},
+        )
         event.listen(self.engine, "connect", _set_sqlite_pragmas)
         self._session_factory = sessionmaker(self.engine, expire_on_commit=False)
 

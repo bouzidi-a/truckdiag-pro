@@ -36,7 +36,8 @@ Never commit with any other e-mail address. Never push or open PRs unless the ow
   immobilizer bypass. Not as a hidden feature, not as a plugin, not "for later".
 - No automatic DTC clearing and no automatic writes to ECUs.
 - Every frame sent to a bus goes through the single **transmit guard** (stage 01). Default level is
-  **listen-only**. Read requests need one confirmation per connection; each write (DM3, DM11 only in v1)
+  **listen-only** — and for now (owner decision 2026-10-21) listen-only is the *only* level: nothing may be
+  transmitted until the owner re-discusses D9. Planned later: read requests need one confirmation per connection; each write (DM3, DM11 only in v1)
   needs its own explicit confirmation, a clear warning, a saved scan/backup, a stable-power check and an audit
   log entry.
 - If the bus goes error-passive or bus-off, all transmissions stop and the user is notified; nothing re-arms

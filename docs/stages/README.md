@@ -10,7 +10,7 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | # | Stage | Prompt | Status |
 |---|---|---|---|
 | 00 | Foundations (skeleton, config, DB, audit log, i18n, GUI shell) | [stage-00-foundations.md](stage-00-foundations.md) | awaiting owner review |
-| 01 | CAN layer, `HardwareInterface`, simulated bus, transmit guard, raw log | [stage-01-can-layer-and-simulated-bus.md](stage-01-can-layer-and-simulated-bus.md) | not started |
+| 01 | CAN layer, `HardwareInterface`, simulated bus, transmit guard, raw log | [stage-01-can-layer-and-simulated-bus.md](stage-01-can-layer-and-simulated-bus.md) | awaiting owner review |
 | 02 | J1939 core: IDs, transport protocol, address claim, ECU discovery, DM1/DM2 decoding | [stage-02-j1939-core.md](stage-02-j1939-core.md) | not started |
 | 03 | Diagnostic connector (9-pin Deutsch), adapter cables, connection wizard, connector test | [stage-03-diagnostic-connector.md](stage-03-diagnostic-connector.md) | not started |
 | 04 | Fault-code engine and SPN/FMI knowledge base, Fault codes tab, DM3 guard | [stage-04-fault-code-engine.md](stage-04-fault-code-engine.md) | not started |
@@ -71,7 +71,7 @@ Defaults are used in the stage prompts until the owner decides otherwise.
 | D6 | Profile format | YAML (safe loader) validated by Pydantic | 09 (also scenario files in 05) |
 | D7 | Packaging | PyInstaller one-folder + Inno Setup installer | 13 |
 | D8 | Python version | **Decided 2026-10-21:** 3.12 | 00 |
-| D9 | Transmit policy | Three levels: listen-only (default) / read requests after one confirmation per connection / each write (DM3, DM11) confirmed individually | 01, 02, 03, 04, 07 |
+| D9 | Transmit policy | **Partly decided 2026-10-21: listen-only only, for now** (stages 01+). Proposed later: Three levels: listen-only (default) / read requests after one confirmation per connection / each write (DM3, DM11) confirmed individually | 01, 02, 03, 04, 07 |
 | D10 | J1939 SPN/PGN data source | Small hand-written set with source fields + importer for a licensed J1939DA or DBC file | 04, 06 |
 | D11 | Which CAN adapter(s) the owner has or will buy; truck vs bench testing | Plan for PCAN-USB and CANable (slcan + gs_usb) as first-class, Kvaser/Vector best-effort | 07 |
 | D12 | Arabic UI | **Decided 2026-10-21:** Not in v1; i18n built so RTL can be added later | 00 |

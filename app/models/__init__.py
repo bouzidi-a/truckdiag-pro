@@ -3,5 +3,6 @@
 from app.models.app_meta import AppMeta
 from app.models.audit import AuditLog, AuditLogImmutableError
 from app.models.base import Base
+from app.models.can_log import CanLog
 
-__all__ = ["AppMeta", "AuditLog", "AuditLogImmutableError", "Base"]
+__all__ = ["AppMeta", "AuditLog", "AuditLogImmutableError", "Base", "CanLog"]

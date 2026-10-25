@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.2.0] — Stage 01 CAN layer — awaiting owner review
+## [0.2.0] — Stage 01 CAN layer — validated 2026-10-25
 
 ### Added
 - CAN frame model (11-bit and 29-bit identifiers, CAN 2.0, up to 8 bytes, timestamps).
@@ -25,7 +25,7 @@ All notable changes to TruckDiag Pro are listed here, one section per stage
 ### Fixed
 - Bus-load calculation reworked to constant time per frame (it froze the window under heavy traffic).
 
-## [0.1.0] — Stage 00 Foundations — awaiting owner review
+## [0.1.0] — Stage 00 Foundations — validated 2026-10-25
 
 ### Added
 - Project layout from the spec (`app/` with `core`, `gui`, `models`, `services`, `i18n`, and empty

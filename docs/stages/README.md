@@ -9,8 +9,8 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 
 | # | Stage | Prompt | Status |
 |---|---|---|---|
-| 00 | Foundations (skeleton, config, DB, audit log, i18n, GUI shell) | [stage-00-foundations.md](stage-00-foundations.md) | awaiting owner review |
-| 01 | CAN layer, `HardwareInterface`, simulated bus, transmit guard, raw log | [stage-01-can-layer-and-simulated-bus.md](stage-01-can-layer-and-simulated-bus.md) | awaiting owner review |
+| 00 | Foundations (skeleton, config, DB, audit log, i18n, GUI shell) | [stage-00-foundations.md](stage-00-foundations.md) | validated |
+| 01 | CAN layer, `HardwareInterface`, simulated bus, transmit guard, raw log | [stage-01-can-layer-and-simulated-bus.md](stage-01-can-layer-and-simulated-bus.md) | validated |
 | 02 | J1939 core: IDs, transport protocol, address claim, ECU discovery, DM1/DM2 decoding | [stage-02-j1939-core.md](stage-02-j1939-core.md) | not started |
 | 03 | Diagnostic connector (9-pin Deutsch), adapter cables, connection wizard, connector test | [stage-03-diagnostic-connector.md](stage-03-diagnostic-connector.md) | not started |
 | 04 | Fault-code engine and SPN/FMI knowledge base, Fault codes tab, DM3 guard | [stage-04-fault-code-engine.md](stage-04-fault-code-engine.md) | not started |

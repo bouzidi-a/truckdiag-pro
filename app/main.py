@@ -15,6 +15,7 @@ from app.core.context import AppContext
 from app.core.logging_setup import setup_logging
 from app.i18n import set_language
 from app.services.audit import AuditCategory, AuditService
+from app.services.connection import ConnectionManager
 from app.services.db import Database
 
 log = logging.getLogger(__name__)
@@ -32,7 +33,15 @@ def create_context() -> AppContext:
     db.migrate()
     db.ensure_app_meta()
     set_language(settings.language.value)
-    return AppContext(data_dir=data, settings_path=settings_file, settings=settings, db=db, audit=AuditService(db))
+    audit = AuditService(db)
+    return AppContext(
+        data_dir=data,
+        settings_path=settings_file,
+        settings=settings,
+        db=db,
+        audit=audit,
+        connection=ConnectionManager(audit, db, data),
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -55,6 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     window = MainWindow(context)
     window.show()
     exit_code = app.exec()
+    context.connection.disconnect()
     context.audit.record(AuditCategory.APP, "app_stopped", {"exit_code": exit_code})
     log.info("%s stopped (exit code %s)", APP_NAME, exit_code)
     context.db.dispose()

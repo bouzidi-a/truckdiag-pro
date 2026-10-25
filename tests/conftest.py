@@ -12,6 +12,7 @@ from app.core import paths  # noqa: E402
 from app.core.config import AppSettings  # noqa: E402
 from app.core.context import AppContext  # noqa: E402
 from app.services.audit import AuditService  # noqa: E402
+from app.services.connection import ConnectionManager  # noqa: E402
 from app.services.db import Database  # noqa: E402
 
 
@@ -43,6 +44,7 @@ def context(data_dir: Path, db: Database, audit: AuditService) -> AppContext:
         settings=AppSettings(),
         db=db,
         audit=audit,
+        connection=ConnectionManager(audit, db, data_dir),
     )
 
 
@@ -52,3 +54,9 @@ def english_ui():
     i18n.set_language("en")
     yield
     i18n.set_language("en")
+
+
+@pytest.fixture
+def manager(context):
+    yield context.connection
+    context.connection.disconnect()

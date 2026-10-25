@@ -3,12 +3,14 @@
 Branch: `stage/00-foundations` · Depends on: nothing · Read first: `CLAUDE.md`, `docs/stages/README.md`,
 `docs/00-original-spec.md` §1, §11, §13, §14.
 
-## Open decisions
-- D2 GUI toolkit — default **PySide6**.
-- D3 ORM — default **SQLAlchemy 2.0 + Alembic**.
-- D8 Python — default **3.12**.
-- D12 Arabic — default **not in v1**, but language loading must not assume left-to-right only.
-- D14 Licence — default **private/proprietary**; only add dependencies with LGPL/MIT/BSD/Apache licences.
+## Decisions (owner accepted the defaults on 2026-10-21)
+- D2 GUI toolkit — **PySide6**.
+- D3 ORM — **SQLAlchemy 2.0 + Alembic**.
+- D8 Python — **3.12**.
+- D12 Arabic — **not in v1**, but language loading must not assume left-to-right only.
+- D14 Licence — **private/proprietary**; only add dependencies with LGPL/MIT/BSD/Apache licences.
+- i18n format (chosen during the stage) — **flat JSON files** `app/i18n/en.json`, `fr.json`; see the docstring
+  in `app/i18n/__init__.py`. Language switches live, without restart.
 
 ## Goal
 A runnable, empty but well-structured application: it starts, shows the main window with every tab as a

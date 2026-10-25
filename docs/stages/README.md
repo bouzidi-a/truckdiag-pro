@@ -9,7 +9,7 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 
 | # | Stage | Prompt | Status |
 |---|---|---|---|
-| 00 | Foundations (skeleton, config, DB, audit log, i18n, GUI shell) | [stage-00-foundations.md](stage-00-foundations.md) | not started |
+| 00 | Foundations (skeleton, config, DB, audit log, i18n, GUI shell) | [stage-00-foundations.md](stage-00-foundations.md) | awaiting owner review |
 | 01 | CAN layer, `HardwareInterface`, simulated bus, transmit guard, raw log | [stage-01-can-layer-and-simulated-bus.md](stage-01-can-layer-and-simulated-bus.md) | not started |
 | 02 | J1939 core: IDs, transport protocol, address claim, ECU discovery, DM1/DM2 decoding | [stage-02-j1939-core.md](stage-02-j1939-core.md) | not started |
 | 03 | Diagnostic connector (9-pin Deutsch), adapter cables, connection wizard, connector test | [stage-03-diagnostic-connector.md](stage-03-diagnostic-connector.md) | not started |
@@ -64,19 +64,19 @@ Defaults are used in the stage prompts until the owner decides otherwise.
 | ID | Decision | Default used in the prompts | Affects stages |
 |---|---|---|---|
 | D1 | Stage order and split (14 stages above) | This list | all |
-| D2 | GUI toolkit | PySide6 (LGPL) — not PyQt6 | 00 and all GUI work |
-| D3 | ORM and migrations | SQLAlchemy 2.0 + Alembic — not SQLModel | 00 and all DB work |
+| D2 | GUI toolkit | **Decided 2026-10-21:** PySide6 (LGPL) — not PyQt6 | 00 and all GUI work |
+| D3 | ORM and migrations | **Decided 2026-10-21:** SQLAlchemy 2.0 + Alembic — not SQLModel | 00 and all DB work |
 | D4 | Live graphs | PyQtGraph (PNG export reused for PDF) — no Matplotlib | 06, 12 |
 | D5 | PDF library | ReportLab — not WeasyPrint | 12 |
 | D6 | Profile format | YAML (safe loader) validated by Pydantic | 09 (also scenario files in 05) |
 | D7 | Packaging | PyInstaller one-folder + Inno Setup installer | 13 |
-| D8 | Python version | 3.12 | 00 |
+| D8 | Python version | **Decided 2026-10-21:** 3.12 | 00 |
 | D9 | Transmit policy | Three levels: listen-only (default) / read requests after one confirmation per connection / each write (DM3, DM11) confirmed individually | 01, 02, 03, 04, 07 |
 | D10 | J1939 SPN/PGN data source | Small hand-written set with source fields + importer for a licensed J1939DA or DBC file | 04, 06 |
 | D11 | Which CAN adapter(s) the owner has or will buy; truck vs bench testing | Plan for PCAN-USB and CANable (slcan + gs_usb) as first-class, Kvaser/Vector best-effort | 07 |
-| D12 | Arabic UI | Not in v1; i18n built so RTL can be added later | 00 |
+| D12 | Arabic UI | **Decided 2026-10-21:** Not in v1; i18n built so RTL can be added later | 00 |
 | D13 | Tool's own J1939 source address | 0xF9 (249, off-board diagnostic tool), configurable | 02 |
-| D14 | App licence / distribution (private use, sold, open source) | Private/proprietary; keep dependencies LGPL/MIT/BSD-compatible | 00, 13 |
+| D14 | App licence / distribution (private use, sold, open source) | **Decided 2026-10-21:** Private/proprietary; keep dependencies LGPL/MIT/BSD-compatible | 00, 13 |
 | D15 | Workshop identity for reports (name, logo, address) | Entered in Settings, optional logo | 12 |
 | D16 | Legacy SPN conversion method (CM = 1) support | Decode version-4 layout; flag CM = 1 DTCs as "legacy format — requires verification" | 02, 04 |
 | D17 | Which diagnostic connectors v1 supports fully. The 9-pin Deutsch is mainly North American; European Renault/MAN/Volvo trucks commonly have a 16-pin OBD-style socket | 9-pin Deutsch Type 1/2 fully; 16-pin OBD and OEM-specific as placeholder definitions, all pins "verify with OEM wiring diagram"; real-truck survey in stage 07 | 03, 07, 09 |

@@ -1,4 +1,8 @@
-"""Main window: the twelve tabs from the spec (§13), menus, status bar with the mode indicator."""
+"""Main window: the twelve screens from the spec (§13), menus, status strip with the mode indicator.
+
+Layout ("Liquid Glass" trial): a glass sidebar groups the screens; the page area shows a large title and the current
+screen. ``self.tabs`` stays a ``QTabWidget`` (its tab bar hidden) so screens are still addressed the same way.
+"""
 
 from __future__ import annotations
 
@@ -8,12 +12,24 @@ from typing import Any
 from pydantic import ValidationError
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QCloseEvent
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QMessageBox, QTabWidget, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from app import __version__
 from app.core.config import save_settings
 from app.core.context import AppContext
 from app.core.logging_setup import set_level
+from app.gui.design.glass import GlassBackdrop, Sidebar
+from app.gui.design.motion import fade_in
 from app.gui.tabs.connection_tab import ConnectionTab
 from app.gui.tabs.placeholder_tab import PlaceholderTab
 from app.gui.tabs.settings_tab import SettingsTab
@@ -39,6 +55,16 @@ TAB_SPECS: list[tuple[str, str | None]] = [
     ("learning", "05"),
 ]
 
+# Sidebar: (group key or None for the bottom block, [(tab key, icon colour)]). Colours: system-style palette.
+NAV_GROUPS: list[tuple[str | None, list[tuple[str, str]]]] = [
+    ("diagnose", [("dashboard", "#007aff"), ("connection", "#34c759"), ("vehicle_profile", "#5856d6"),
+                  ("fault_codes", "#ff3b30"), ("live_data", "#ff9500"), ("graphs", "#af52de")]),
+    ("assistants", [("circuit_assistant", "#30b0c7"), ("air_brake", "#32ade6"), ("test_plan", "#ff2d55")]),
+    ("workshop", [("reports", "#a2845e"), ("learning", "#ffb000")]),
+    (None, [("settings", "#8e8e93")]),
+]
+MODE_STYLES = {"mode.no_bus": "none", "mode.listen_only": "listen_only", "mode.simulation_listen_only": "simulation"}
+
 
 def layout_direction() -> Qt.LayoutDirection:
     if translator().direction == "rtl":
@@ -62,19 +88,79 @@ class MainWindow(QMainWindow):
                 widget = PlaceholderTab(key, stage or "")
             self.tab_widgets[key] = widget
             self.tabs.addTab(widget, "")
-        self.setCentralWidget(self.tabs)
+        self.tabs.tabBar().hide()
 
-        self._build_menus()
+        self.sidebar = Sidebar()
+        for group, items in NAV_GROUPS:
+            if group is None:
+                self.sidebar.add_stretch()
+            else:
+                self.sidebar.add_group(group)
+            for key, color in items:
+                self.sidebar.add_item(key, color)
+        self.sidebar.current_changed.connect(self._on_sidebar_changed)
+        self.tabs.currentChanged.connect(self._on_page_changed)
+
+        self.page_title = QLabel()
+        self.page_title.setObjectName("pageTitle")
+        self.page_subtitle = QLabel()
+        self.page_subtitle.setObjectName("secondary")
+        self.page_subtitle.setWordWrap(True)
 
         self.connection_label = QLabel()
+        self.connection_label.setObjectName("secondary")
         self.mode_indicator = QLabel()
         self.mode_indicator.setObjectName("modeIndicator")
         self._mode_key = "mode.no_bus"
-        self.statusBar().addWidget(self.connection_label, 1)
-        self.statusBar().addPermanentWidget(self.mode_indicator)
+        self.status_strip = QFrame()
+        self.status_strip.setObjectName("statusStrip")
+        strip = QHBoxLayout(self.status_strip)
+        strip.setContentsMargins(16, 6, 8, 6)
+        strip.addWidget(self.connection_label, 1)
+        strip.addWidget(self.mode_indicator)
+
+        page = QVBoxLayout()
+        page.setContentsMargins(8, 4, 0, 0)
+        page.setSpacing(2)
+        page.addWidget(self.page_title)
+        page.addWidget(self.page_subtitle)
+        page.addSpacing(6)
+        page.addWidget(self.tabs, 1)
+        page.addSpacing(8)
+        page.addWidget(self.status_strip)
+
+        self.backdrop = GlassBackdrop()
+        root = QHBoxLayout(self.backdrop)
+        root.setContentsMargins(14, 8, 14, 14)
+        root.setSpacing(14)
+        root.addWidget(self.sidebar)
+        root.addLayout(page, 1)
+        self.setCentralWidget(self.backdrop)
+        self.statusBar().hide()
+
+        self._build_menus()
 
         self.resize(1280, 800)
         self.retranslate_ui()
+        self.sidebar.set_current(TAB_SPECS[self.tabs.currentIndex()][0], animate=False)
+        self._update_page_header()
+
+    def _on_sidebar_changed(self, key: str) -> None:
+        self.tabs.setCurrentWidget(self.tab_widgets[key])
+
+    def _on_page_changed(self, index: int) -> None:
+        key = TAB_SPECS[index][0]
+        if self.sidebar.current != key:
+            self.sidebar.set_current(key)
+        self._update_page_header()
+        widget = self.tabs.widget(index)
+        if widget is not None and widget.isVisible():
+            fade_in(widget)
+
+    def _update_page_header(self) -> None:
+        key = TAB_SPECS[self.tabs.currentIndex()][0]
+        self.page_title.setText(tr(f"tab.{key}"))
+        self.page_subtitle.setText(tr(f"tab.{key}.description"))
 
     def _build_menus(self) -> None:
         self.file_menu = self.menuBar().addMenu("")
@@ -95,6 +181,12 @@ class MainWindow(QMainWindow):
             widget = self.tab_widgets[key]
             if hasattr(widget, "retranslate_ui"):
                 widget.retranslate_ui()
+        self.sidebar.title.setText(tr("app.title"))
+        self.sidebar.subtitle.setText(tr("nav.subtitle", version=__version__))
+        for group, label in self.sidebar.group_labels.items():
+            label.setText(tr(f"nav.group.{group}").upper())
+        self.sidebar.set_texts(lambda key: tr(f"tab.{key}").replace("&", "&&"))
+        self._update_page_header()
         self.file_menu.setTitle(tr("menu.file"))
         self.quit_action.setText(tr("menu.file.quit"))
         self.help_menu.setTitle(tr("menu.help"))
@@ -123,6 +215,9 @@ class MainWindow(QMainWindow):
         """Later stages show SIMULATION / LISTEN-ONLY / READ REQUESTS / WRITE ARMED here."""
         self._mode_key = key
         self.mode_indicator.setText(tr(key))
+        self.mode_indicator.setProperty("mode", MODE_STYLES.get(key, "none"))
+        self.mode_indicator.style().unpolish(self.mode_indicator)
+        self.mode_indicator.style().polish(self.mode_indicator)
 
     def apply_settings_change(self, changes: dict[str, Any]) -> bool:
         old = self.context.settings
@@ -156,6 +251,8 @@ class MainWindow(QMainWindow):
             app = QApplication.instance()
             if app is not None:
                 apply_theme(app, new.theme)
+            self.backdrop.refresh_theme()
+            self.sidebar.update()
         if "log_level" in diff:
             set_level(new.log_level)
         return True

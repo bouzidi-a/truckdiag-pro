@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
+from app.gui.design.glass import GlassCard
 
 from app.i18n import tr
 
@@ -20,11 +22,22 @@ class PlaceholderTab(QWidget):
         self._coming = QLabel()
         self._coming.setWordWrap(True)
 
-        layout = QVBoxLayout(self)
-        layout.addStretch(1)
+        self._coming.setObjectName("secondary")
+        self.card = GlassCard()
+        self.card.setMaximumWidth(620)
+        card_layout = QVBoxLayout(self.card)
+        card_layout.setContentsMargins(36, 32, 36, 32)
+        card_layout.setSpacing(10)
         for label in (self._title, self._description, self._coming):
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(label)
+            card_layout.addWidget(label)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(self.card, 3)
+        row.addStretch(1)
+        layout = QVBoxLayout(self)
+        layout.addStretch(1)
+        layout.addLayout(row)
         layout.addStretch(2)
         self.retranslate_ui()
 

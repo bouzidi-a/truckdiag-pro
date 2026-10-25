@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
-    QSplitter,
+    QTabWidget,
     QTableView,
     QVBoxLayout,
     QWidget,
@@ -31,6 +31,7 @@ from app.communication.can_frame_listener import BusStatistics, BusWarning
 from app.communication.frame import CanFrame
 from app.communication.interface import DEFAULT_BITRATE, DEFAULT_CHANNEL, SUPPORTED_BITRATES, InterfaceError
 from app.gui.bus_bridge import BusBridge
+from app.gui.design.glass import GlassCard
 from app.gui.tabs.network_panel import NetworkPanel
 from app.i18n import tr
 from app.services.connection import ConnectionManager
@@ -127,6 +128,7 @@ class ConnectionTab(QWidget):
         self.channel_combo = QComboBox()
         self.channel_combo.addItem(DEFAULT_CHANNEL, DEFAULT_CHANNEL)
         self.connect_button = QPushButton()
+        self.connect_button.setProperty("primary", True)
         self.connect_button.clicked.connect(self.toggle_connection)
         self.listen_only_note = QLabel()
         self.listen_only_note.setWordWrap(True)
@@ -150,6 +152,7 @@ class ConnectionTab(QWidget):
         self.status_values: dict[str, QLabel] = {}
         for column, key in enumerate(("bus_state", "fps", "load", "total", "errors", "counters", "unique_ids")):
             name, value = QLabel(), QLabel(tr("value.none"))
+            name.setObjectName("statusName")
             value.setObjectName("statusValue")
             self._status_names[key], self.status_values[key] = name, value
             status.addWidget(name, 0, column)
@@ -160,7 +163,7 @@ class ConnectionTab(QWidget):
         status.addWidget(self.warnings_label, 2, 0, 1, 7)
 
         # --- raw frames ---
-        self.frames_box = QGroupBox()
+        self.frames_box = GlassCard()
         self.pause_check = QCheckBox()
         self.filter_edit = QLineEdit()
         self.filter_edit.textChanged.connect(lambda text: self.model.set_filter(text))
@@ -194,16 +197,18 @@ class ConnectionTab(QWidget):
 
         # --- J1939 network (stage 02) ---
         self.network_panel = NetworkPanel(lambda: self.manager.discovery)
-        self.splitter = QSplitter(Qt.Orientation.Vertical)
-        self.splitter.addWidget(self.frames_box)
-        self.splitter.addWidget(self.network_panel)
-        self.splitter.setStretchFactor(0, 2)
-        self.splitter.setStretchFactor(1, 3)
+        # Segmented control: one full-height view at a time (network first: what a mechanic needs most).
+        self.views = QTabWidget()
+        self.views.setObjectName("segmentedHost")
+        self.views.tabBar().setObjectName("segmented")
+        self.views.tabBar().setDrawBase(False)
+        self.views.addTab(self.network_panel, "")
+        self.views.addTab(self.frames_box, "")
 
         layout = QVBoxLayout(self)
         layout.addWidget(self.interface_box)
         layout.addWidget(self.status_box)
-        layout.addWidget(self.splitter, 1)
+        layout.addWidget(self.views, 1)
 
         self.retranslate_ui()
         self._update_controls()
@@ -279,10 +284,13 @@ class ConnectionTab(QWidget):
     def show_warnings(self, warnings: frozenset[BusWarning]) -> None:
         if warnings:
             self.warnings_label.setText(WARNING_SEPARATOR.join(tr(f"warning.{w.value}") for w in sorted(warnings)))
-            self.warnings_label.setStyleSheet("background:#b42318;color:white;padding:6px;border-radius:4px;")
         else:
             self.warnings_label.setText(tr("warning.none") if self.manager.is_connected else "")
-            self.warnings_label.setStyleSheet("")
+        alert = bool(warnings)
+        if self.warnings_label.property("alert") != alert:
+            self.warnings_label.setProperty("alert", alert)  # colours come from the theme stylesheet
+            self.warnings_label.style().unpolish(self.warnings_label)
+            self.warnings_label.style().polish(self.warnings_label)
 
     # --- texts and enabled state ---
 
@@ -291,6 +299,10 @@ class ConnectionTab(QWidget):
         for widget in (self.interface_combo, self.bitrate_combo, self.channel_combo):
             widget.setEnabled(not connected)
         self.connect_button.setText(tr("connection.disconnect") if connected else tr("connection.connect"))
+        if self.connect_button.property("primary") == connected:  # filled accent only for "Connect"
+            self.connect_button.setProperty("primary", not connected)
+            self.connect_button.style().unpolish(self.connect_button)
+            self.connect_button.style().polish(self.connect_button)
         self.record_button.setEnabled(connected)
         self.record_button.setText(
             tr("connection.stop_recording") if self.manager.is_recording else tr("connection.record")
@@ -309,7 +321,8 @@ class ConnectionTab(QWidget):
         self.status_box.setTitle(tr("connection.status_box"))
         for key, label in self._status_names.items():
             label.setText(tr(f"connection.status.{key}"))
-        self.frames_box.setTitle(tr("connection.frames_box"))
+        self.views.setTabText(0, tr("network.box"))
+        self.views.setTabText(1, tr("connection.frames_box"))
         self.pause_check.setText(tr("connection.pause"))
         self.filter_edit.setPlaceholderText(tr("connection.filter"))
         self.clear_button.setText(tr("connection.clear"))

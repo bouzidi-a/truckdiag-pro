@@ -143,5 +143,10 @@
   "lamp.amber_warning": "Alerte orange",
   "lamp.protect": "Protection",
   "lamp.flashing": " (clignote)",
-  "lamp.none": "Aucun allumé"
+  "lamp.none": "Aucun allumé",
+  "nav.subtitle": "Diagnostic J1939 · {version}",
+  "nav.group.diagnose": "Diagnostic",
+  "nav.group.assistants": "Assistants",
+  "nav.group.workshop": "Atelier",
+  "tab.settings.description": "Langue, thème, délai de valeur périmée et dossier de données."
 }

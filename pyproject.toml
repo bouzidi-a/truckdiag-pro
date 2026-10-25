@@ -33,7 +33,7 @@ truckdiag = "app.main:main"
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["i18n/*.json"]
+app = ["i18n/*.json", "gui/design/assets/*.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

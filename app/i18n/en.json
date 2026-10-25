@@ -143,5 +143,10 @@
   "lamp.amber_warning": "Amber warning",
   "lamp.protect": "Protect",
   "lamp.flashing": " (flashing)",
-  "lamp.none": "None on"
+  "lamp.none": "None on",
+  "nav.subtitle": "J1939 diagnostics · {version}",
+  "nav.group.diagnose": "Diagnose",
+  "nav.group.assistants": "Assistants",
+  "nav.group.workshop": "Workshop",
+  "tab.settings.description": "Language, theme, stale-value timeout and data folder."
 }

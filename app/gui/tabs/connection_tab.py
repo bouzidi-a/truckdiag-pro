@@ -1,6 +1,6 @@
 """Connection tab (stage 01): choose interface and bitrate, connect, watch bus status and raw frames, record.
 
-Deliberately thin — all logic lives in ``ConnectionManager``. Stage 03 replaces this layout with the
+Deliberately thin — all logic lives in ``ConnectionManager``. Stage 02 adds the Network panel (ECUs and DTCs). Stage 03 replaces this layout with the
 "Connection & Connector" page and the "Connect to Truck" wizard.
 """
 
@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QSplitter,
     QTableView,
     QVBoxLayout,
     QWidget,
@@ -30,6 +31,7 @@ from app.communication.can_frame_listener import BusStatistics, BusWarning
 from app.communication.frame import CanFrame
 from app.communication.interface import DEFAULT_BITRATE, DEFAULT_CHANNEL, SUPPORTED_BITRATES, InterfaceError
 from app.gui.bus_bridge import BusBridge
+from app.gui.tabs.network_panel import NetworkPanel
 from app.i18n import tr
 from app.services.connection import ConnectionManager
 
@@ -190,10 +192,18 @@ class ConnectionTab(QWidget):
         frames_layout.addWidget(self.recording_label)
         frames_layout.addWidget(self.table, 1)
 
+        # --- J1939 network (stage 02) ---
+        self.network_panel = NetworkPanel(lambda: self.manager.discovery)
+        self.splitter = QSplitter(Qt.Orientation.Vertical)
+        self.splitter.addWidget(self.frames_box)
+        self.splitter.addWidget(self.network_panel)
+        self.splitter.setStretchFactor(0, 2)
+        self.splitter.setStretchFactor(1, 3)
+
         layout = QVBoxLayout(self)
         layout.addWidget(self.interface_box)
         layout.addWidget(self.status_box)
-        layout.addWidget(self.frames_box, 1)
+        layout.addWidget(self.splitter, 1)
 
         self.retranslate_ui()
         self._update_controls()
@@ -218,6 +228,7 @@ class ConnectionTab(QWidget):
             return False
         assert self.manager.listener is not None
         self.model.clear()
+        self.network_panel.clear()
         self.bridge.attach(self.manager.listener)
         self._update_controls()
         self._on_connection_changed()
@@ -303,5 +314,6 @@ class ConnectionTab(QWidget):
         self.filter_edit.setPlaceholderText(tr("connection.filter"))
         self.clear_button.setText(tr("connection.clear"))
         self._show_recording_message()
+        self.network_panel.retranslate_ui()
         self.model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(_COLUMNS) - 1)
         self._update_controls()

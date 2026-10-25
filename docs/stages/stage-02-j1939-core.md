@@ -2,11 +2,21 @@
 
 Branch: `stage/02-j1939-core` · Depends on: stage 01 · Read first: `CLAUDE.md`, spec §3, §11, §12.
 
-## Open decisions
-- D9 Transmit policy — read requests need one confirmation per connection (default).
-- D13 Tool source address — default **0xF9 (249)**, configurable in Settings.
-- D16 Legacy SPN conversion method — default: decode version-4 layout; DTCs with CM = 1 are flagged
-  "legacy format — requires verification".
+## Decisions
+- **D9 Transmit policy — owner decision 2026-10-25: stay listen-only.** Stage 02 is built **passively only**:
+  ECUs are found from overheard traffic and overheard Address Claimed messages, broadcast DM1 is decoded,
+  BAM and overheard RTS/CTS transfers are reassembled. Nothing is sent: no Request PGN 59904, no CTS /
+  EndOfMsgAck replies, no address claim by the tool, no "Enable read requests" button. DM2 and ECU
+  identification are decoded only if they are overheard (e.g. answers to another tool's request). The request
+  builder and its read-only whitelist exist (tested, used by the simulator tests only) but no application code
+  hands a request to the transmit guard, which still refuses everything. Read requests (level 1) come back for
+  discussion before a later stage needs them.
+- **D13 Tool source address — owner decision 2026-10-25: 0xF9 (249).** Recorded as a constant; not used and not
+  shown in Settings until read requests exist (the tool does not claim an address in listen-only).
+- **D16 Legacy SPN conversion method — owner decision 2026-10-25: default.** DTCs are decoded with the
+  version-4 layout; DTCs with CM = 1 are flagged "legacy format — requires verification".
+
+The scope below is the original plan; items needing transmission (marked "level 1" / "level ≥ 1") are not built.
 
 ## Goal
 Turn raw 29-bit CAN traffic into J1939 messages, find the ECUs on the network, and decode active (DM1) and

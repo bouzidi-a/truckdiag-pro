@@ -3,6 +3,39 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.3.0] — Stage 02 J1939 core (passive) — awaiting owner review
+
+### Decisions (owner, 2026-10-25)
+- D9: stay **listen-only**. Stage 02 is built passively: nothing is sent (no requests, no CTS replies, no
+  address claim, no "Enable read requests" button). DM2 and ECU identification appear only if overheard.
+- D13: tool address 0xF9 recorded; unused until read requests exist.
+- D16: DTCs decoded with the version-4 layout; CM = 1 codes flagged "legacy format — requires verification".
+
+### Added
+- J1939 decoding in `app/protocols/j1939/`: 29-bit identifier parsing/building (priority, EDP, DP, PF, PS,
+  SA, PDU1/PDU2, PGN, destination), `J1939Message`, PGN constants each with its SAE J1939 source.
+- Transport protocol receiver (J1939-21): BAM and overheard RTS/CTS reassembly up to 1785 bytes, sequence
+  checks, T1–T4 timeouts, connection-abort handling.
+- 64-bit NAME parsing/building and passive address-claim tracking (conflicts, "cannot claim").
+- DM1/DM2 decoding (J1939-73): four lamps with flash state, SPN/FMI/OC/CM per DTC, "no DTC" pattern,
+  OC 127 = not available, CM = 1 flagged (D16); raw bytes and source address kept.
+- Identification decoding (Component ID, Software ID, ECU ID, VIN) for overheard messages.
+- Request builder limited to a read-only whitelist (not used by the application while listen-only).
+- `J1939Parser` service on top of `CanFrameListener` (layer 5) and passive `EcuDiscovery`: ECU list with
+  NAME, usual role of the address (small table with source), frames/s, DM1/DM2, identification.
+- Database migration `0003`: `ecus` and `dtc_readings`. A DTC reading is stored when an ECU's DM1/DM2 content
+  changes; every ECU found, address claim, DM change and the end-of-connection summary are audited (`scan`).
+- Simulated ECUs on the private simulator bus: engine 0x00 (DM1 SPN 110/FMI 0/OC 3 and SPN 100/FMI 1/OC 1,
+  amber lamp; DM2 SPN 636/FMI 2/OC 5), transmission 0x03 (DM1 SPN 177/FMI 0/OC 2 and SPN 523/FMI 9/OC n/a with
+  CM = 1, amber lamp; no DM2), EBS 0x0B (no active code; DM2 SPN 789/FMI 5/OC 1). They claim their address,
+  broadcast DM1 every second (BAM when longer than 8 bytes) and answer requests. All data is fictional.
+- Connection tab: "J1939 network" panel with the ECU list and a simple fault-code list (numbers only), in
+  English and French.
+- Tests: 216 in total (101 new), with hand-built byte vectors documented in the tests.
+
+### Changed
+- Simulator background frames now all come from the engine address (0x00), so they do not create extra ECUs.
+
 ## [0.2.0] — Stage 01 CAN layer — validated 2026-10-25
 
 ### Added

@@ -1,5 +1,8 @@
 """Connection manager: opens an interface, runs the listener, records raw logs, audits everything.
 
+Stage 02: each connection also runs the ``J1939Parser`` (layer 5) and passive ``EcuDiscovery`` on top of the
+listener. Nothing is sent (listen-only, D9).
+
 Keeps the GUI thin: the Connection tab (and later the stage-03 wizard) only call this service.
 """
 
@@ -18,8 +21,10 @@ from app.communication.registry import InterfaceRegistry, default_registry
 from app.communication.transmit_guard import TransmitGuard
 from app.communication.interface import BusState
 from app.models.can_log import CanLog
+from app.protocols.j1939.parser import J1939Parser
 from app.services.audit import AuditCategory, AuditService
 from app.services.db import Database
+from app.services.ecu_discovery import EcuDiscovery
 
 log = logging.getLogger(__name__)
 
@@ -70,6 +75,8 @@ class ConnectionManager:
         self.interface: HardwareInterface | None = None
         self.listener: CanFrameListener | None = None
         self.info: ConnectionInfo | None = None
+        self.parser: J1939Parser | None = None
+        self.discovery: EcuDiscovery | None = None
         self._recorder: RawCanLogger | None = None
         self._recording_id: int | None = None
 
@@ -120,6 +127,8 @@ class ConnectionManager:
                     "transmit_level": self.guard.level.value,
                 },
             )
+            self.parser = J1939Parser(self.listener)
+            self.discovery = EcuDiscovery(self.parser, self.audit, self.db)
             if start_thread:
                 self.listener.start()
             return self.info
@@ -132,6 +141,10 @@ class ConnectionManager:
                 self.stop_recording()
             assert self.listener is not None and self.interface is not None and self.info is not None
             self.listener.stop()
+            if self.discovery is not None:
+                self.discovery.close()
+            if self.parser is not None:
+                self.parser.close()
             stats = self.listener.statistics()
             self.interface.disconnect()
             self.guard.reset()
@@ -145,6 +158,7 @@ class ConnectionManager:
                 },
             )
             self.interface = self.listener = self.info = None
+            self.parser = self.discovery = None
 
     def change_bitrate(self, bitrate: int) -> ConnectionInfo:
         with self._lock:

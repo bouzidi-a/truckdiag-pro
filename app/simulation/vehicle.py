@@ -2,7 +2,8 @@
 
 This is the *vehicle side* of the simulation, so it is the one place allowed to put frames on a bus. It always
 creates its own ``virtual`` bus (in-process memory, no hardware) and therefore can never reach a real truck.
-Simulated J1939 ECUs arrive in stage 02, scenarios and fault injection in stage 05.
+Stage 02 adds simulated J1939 ECUs (engine 0x00, transmission 0x03, brakes/EBS 0x0B, see ``app/simulation/ecus``):
+they claim their addresses at start, broadcast DM1 and answer requests. Scenarios and fault injection: stage 05.
 """
 
 from __future__ import annotations
@@ -13,6 +14,10 @@ import time
 from dataclasses import dataclass, field
 
 import can
+
+from app.communication.frame import CanFrame
+from app.protocols.j1939.message import J1939Message
+from app.simulation.ecus import SimulatedEcu, SimulatedEcuConfig, default_ecu_configs
 
 log = logging.getLogger(__name__)
 
@@ -27,12 +32,13 @@ class PeriodicFrame:
     length: int = 8
 
 
-# Identifiers shaped like J1939 broadcasts (priority/PGN/source address 0x00); payload is a rolling counter.
+# Identifiers shaped like J1939 broadcasts from the engine (source address 0x00); payload is a rolling counter
+# (live-data decoding comes in stage 06).
 DEFAULT_FRAMES = (
     PeriodicFrame(0x0CF00400, 0.010),
     PeriodicFrame(0x18FEF100, 0.100),
     PeriodicFrame(0x18FEEE00, 1.000),
-    PeriodicFrame(0x18FEF717, 1.000),
+    PeriodicFrame(0x18FEF700, 1.000),
 )
 
 
@@ -44,6 +50,7 @@ class SimulatedVehicleConfig:
     tick_s: float = 0.005
     error_frames_on_bitrate_mismatch_fps: int = 10
     ignition_on: bool = True
+    ecus: tuple[SimulatedEcuConfig, ...] = field(default_factory=default_ecu_configs)
     extra: dict[str, object] = field(default_factory=dict)
 
 
@@ -51,6 +58,7 @@ class SimulatedVehicle:
     def __init__(self, channel: str, config: SimulatedVehicleConfig, interface_bitrate: int) -> None:
         if not channel.startswith(SIMULATION_CHANNEL_PREFIX):
             raise ValueError("The simulated vehicle only runs on a private simulation channel")
+        self.channel = channel
         self.config = config
         self.interface_bitrate = interface_bitrate
         self._bus = can.Bus(interface=SIMULATION_BUS_INTERFACE, channel=channel, receive_own_messages=False)
@@ -60,6 +68,8 @@ class SimulatedVehicle:
         self._pending_error_frames = 0
         self._lock = threading.Lock()
         self.frames_sent = 0
+        self.ecus = [SimulatedEcu(config, self._send_frame) for config in config.ecus]
+        self.requests_received = 0
 
     @property
     def bitrate_matches(self) -> bool:
@@ -88,6 +98,20 @@ class SimulatedVehicle:
         except can.CanError as exc:  # pragma: no cover - virtual bus does not fail
             log.debug("Simulated send failed: %s", exc)
 
+    def _send_frame(self, arbitration_id: int, data: bytes) -> None:
+        self._send(can.Message(arbitration_id=arbitration_id, is_extended_id=True, data=data))
+
+    def _receive_requests(self, now: float) -> None:
+        """Frames put on the private bus by someone else (only tests do this: the application never sends)."""
+        while (message := self._bus.recv(0)) is not None:
+            if message.is_error_frame or not message.is_extended_id:
+                continue
+            frame = CanFrame(message.arbitration_id, True, bytes(message.data), timestamp=now)
+            j1939 = J1939Message.from_frame(frame)
+            self.requests_received += 1
+            for ecu in self.ecus:
+                ecu.handle(j1939, now)
+
     def _payload(self, length: int) -> bytes:
         self._counter = (self._counter + 1) % 256
         return bytes((self._counter + i) % 256 for i in range(length))
@@ -97,6 +121,7 @@ class SimulatedVehicle:
         next_due = [start for _ in self.config.frames]
         extra_sent = 0
         error_sent = 0
+        ecus_started = False
         while not self._stop.is_set():
             now = time.monotonic()
             with self._lock:
@@ -111,6 +136,13 @@ class SimulatedVehicle:
                     self._send(can.Message(is_error_frame=True))
                     error_sent += 1
             elif self.config.ignition_on:
+                if not ecus_started:
+                    for ecu in self.ecus:
+                        ecu.start(now)
+                    ecus_started = True
+                self._receive_requests(now)
+                for ecu in self.ecus:
+                    ecu.tick(now)
                 for index, spec in enumerate(self.config.frames):
                     while next_due[index] <= now:
                         self._send(
@@ -125,7 +157,7 @@ class SimulatedVehicle:
                 while extra_sent < due:
                     self._send(
                         can.Message(
-                            arbitration_id=0x18FF0000 | (extra_sent % 0x100),
+                            arbitration_id=0x18FF0000 | ((extra_sent % 0x100) << 8),  # proprietary-B PGNs from SA 0x00
                             is_extended_id=True,
                             data=self._payload(8),
                         )

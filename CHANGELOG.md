@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.3.0] — Stage 02 J1939 core (passive) — awaiting owner review
+## [0.3.0] — Stage 02 J1939 core (passive) — validated 2026-10-26
 
 ### Decisions (owner, 2026-10-25)
 - D9: stay **listen-only**. Stage 02 is built passively: nothing is sent (no requests, no CTS replies, no

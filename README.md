@@ -3,7 +3,7 @@
 Offline-first, diagnostics-only J1939 truck diagnostic application for Windows (Linux later), aimed at heavy
 trucks such as Renault Premium Lander, MAN TGA/TGS and Volvo FH.
 
-**Status:** stages 00 (foundations) and 01 (CAN layer, listen-only) validated; stage 02 (J1939 core, passive) awaiting owner review. Each stage is first written as a prompt
+**Status:** stages 00 (foundations), 01 (CAN layer, listen-only) and 02 (J1939 core, passive) validated; next is stage 03 (diagnostic connector). Each stage is first written as a prompt
 file, discussed with the owner, and only then built. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Run it (development, Windows)

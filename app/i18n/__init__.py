@@ -61,6 +61,10 @@ class Translator:
     def direction(self) -> str:
         return self.meta().get("direction", "ltr")
 
+    def has(self, key: str) -> bool:
+        """True if ``key`` exists in English (the reference catalog)."""
+        return key in self._catalogs[DEFAULT_LANGUAGE]
+
     def tr(self, key: str, **kwargs: Any) -> str:
         text = self._catalogs[self.language].get(key)
         if text is None:
@@ -93,3 +97,8 @@ def current_language() -> str:
 
 def tr(key: str, **kwargs: Any) -> str:
     return translator().tr(key, **kwargs)
+
+
+def tr_or(key: str, fallback: str, **kwargs: Any) -> str:
+    """Translation of ``key`` if it exists, else ``fallback`` (e.g. a name typed by the user)."""
+    return translator().tr(key, **kwargs) if translator().has(key) else fallback

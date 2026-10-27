@@ -21,6 +21,8 @@ htmlcov/
 *.log
 databases/*
 !databases/README.md
+!databases/seed/
+!databases/seed/*.yaml
 
 # Editors / OS
 .vscode/

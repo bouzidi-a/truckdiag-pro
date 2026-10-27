@@ -13,6 +13,8 @@ def test_defaults():
     assert settings.theme is Theme.DARK
     assert settings.stale_timeout_s == 3.0
     assert settings.log_level == "INFO"
+    assert settings.voltage_thresholds.verification == "requires_oem_verification"
+    assert settings.voltage_thresholds.source == "Owner decision D19 (2026-10-26); workshop defaults"
 
 
 def test_missing_file_gives_defaults(tmp_path):

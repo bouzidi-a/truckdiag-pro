@@ -1,0 +1,18 @@
+seed_version: 1
+cables:
+  - cable_id: deutsch_9_to_db9_default
+    name: Deutsch 9-pin to DB9 — verify interface documentation
+    vehicle_connector_id: deutsch_9_pin_type_1
+    compatible_connector_ids: [deutsch_9_pin_type_2]
+    interface_connector: db9
+    mapping:
+      - {vehicle_pin: D, interface_pin: "2", signal: can_low}
+      - {vehicle_pin: A, interface_pin: "3", signal: ground}
+      - {vehicle_pin: C, interface_pin: "7", signal: can_high}
+      - {vehicle_pin: B, interface_pin: "9", signal: power_input}
+    supplies_interface_power: false
+    notes: ""
+    notes_key: cable.default.verify_documentation
+    source: "Owner decision D18; verify the DB9 pinout and 24 V capability in the interface documentation"
+    verification: requires_oem_verification
+    user_defined: false

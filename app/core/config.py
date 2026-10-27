@@ -27,6 +27,25 @@ class Theme(StrEnum):
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 
+class VoltageThresholds(BaseModel):
+    """Interface-measured battery voltage limits for 24 V trucks (owner decision D19, 2026-10-26).
+
+    Configurable in the settings file; the values are workshop defaults, not OEM data (requires OEM verification).
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    warn_below_v: float = Field(default=24.0, gt=0)  # with the engine off
+    critical_below_v: float = Field(default=22.0, gt=0)
+    warn_above_v: float = Field(default=30.0, gt=0)
+    unstable_delta_v: float = Field(default=1.0, gt=0)  # change within the window that counts as "unstable"
+    unstable_window_s: float = Field(default=10.0, gt=0)
+    verification: Literal["requires_oem_verification"] = "requires_oem_verification"
+    source: Literal["Owner decision D19 (2026-10-26); workshop defaults"] = (
+        "Owner decision D19 (2026-10-26); workshop defaults"
+    )
+
+
 class AppSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True, frozen=False)
 
@@ -35,6 +54,7 @@ class AppSettings(BaseModel):
     # A live value not received within this time is shown as "stale" (used from stage 06).
     stale_timeout_s: float = Field(default=3.0, ge=0.5, le=60.0)
     log_level: LogLevel = "INFO"
+    voltage_thresholds: VoltageThresholds = Field(default_factory=VoltageThresholds)
 
     def updated(self, **changes: Any) -> AppSettings:
         """Return a validated copy with ``changes`` applied (raises ValidationError)."""

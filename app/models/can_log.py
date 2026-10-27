@@ -20,3 +20,4 @@ class CanLog(Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime)
     file_path: Mapped[str] = mapped_column(String(1024))
     frame_count: Mapped[int] = mapped_column(Integer, default=0)
+    connection_profile_id: Mapped[int | None] = mapped_column(Integer)  # stage 03: profile used, if any

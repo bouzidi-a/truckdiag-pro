@@ -48,6 +48,7 @@ def test_tr_formats_and_switches_language():
     i18n.set_language("fr")
     assert i18n.current_language() == "fr"
     assert i18n.tr("tab.settings") == "Paramètres"
+    assert i18n.tr("connection.statistics.tx_rx", tx=3, rx=7) == "Émission 3 / Réception 7"
 
 
 def test_fallback_to_english_with_warning(caplog):

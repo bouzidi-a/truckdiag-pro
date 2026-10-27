@@ -9,7 +9,7 @@ from app.communication.can_frame_listener import BusWarning
 from app.communication.registry import InterfaceRegistry, InterfaceType
 from app.communication.simulated import SimulatedInterface
 from app.gui.main_window import MainWindow
-from app.gui.tabs.connection_tab import MAX_TABLE_ROWS, ConnectionTab
+from app.gui.pages.connection_page import MAX_TABLE_ROWS, ConnectionPage
 from app.services.connection import ConnectionManager
 from app.simulation.vehicle import SimulatedVehicleConfig
 
@@ -18,7 +18,7 @@ def _window(qtbot, context):
     window = MainWindow(context)
     qtbot.addWidget(window)
     window.show()
-    tab: ConnectionTab = window.tab_widgets["connection"]
+    tab: ConnectionPage = window.tab_widgets["connection"]
     window.tabs.setCurrentWidget(tab)
     return window, tab
 
@@ -35,7 +35,11 @@ def test_connect_shows_frames_status_and_mode(qtbot, context):
         qtbot.waitUntil(lambda: tab.model.rowCount() > 20, timeout=3000)
         qtbot.waitUntil(lambda: tab.status_values["bus_state"].text() == "Active", timeout=3000)
         assert int(tab.status_values["total"].text()) > 20
+        assert tab.status_values["counters"].text().startswith("TX ")
         assert tab.warnings_label.text() == "No bus warnings."
+        window.apply_settings_change({"language": "fr"})
+        qtbot.waitUntil(lambda: tab.status_values["counters"].text().startswith("Émission "), timeout=3000)
+        window.apply_settings_change({"language": "en"})
     finally:
         tab.disconnect_bus()
     assert window.mode_indicator.text() == "NO BUS CONNECTION"
@@ -83,7 +87,7 @@ def test_warnings_shown_in_french(qtbot, context):
     window.apply_settings_change({"language": "fr"})
     tab.show_warnings(frozenset({BusWarning.BUS_OFF}))
     assert "BUS OFF" in tab.warnings_label.text()
-    assert tab.connect_button.text() == "Connecter"
+    assert tab.connect_button.text() == "Connecter…"
 
 
 def test_closing_window_disconnects(qtbot, context):

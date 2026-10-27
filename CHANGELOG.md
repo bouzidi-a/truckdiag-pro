@@ -3,6 +3,42 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.4.0] — Stage 03 diagnostic connector — awaiting owner review 2026-10-28
+
+### Decisions
+- D17: fully support SAE J1939 9-pin Deutsch Type 1/2 definitions; keep 16-pin OBD-style and OEM-specific
+  truck connectors as clearly marked placeholders requiring OEM wiring-diagram verification.
+- D18: ship the owner-selected Deutsch-to-DB9 example mapping and require interface-documentation checks.
+- D19: use configurable 24 V warning thresholds: below 24.0 V, critical below 22.0 V, above 30.0 V, and more
+  than 1.0 V variation in 10 seconds.
+- D20: vehicle-supplied interface power stays off unless the interface explicitly permits 24 V.
+
+### Added
+- Versioned YAML connector and adapter-cable catalogs, Pydantic validation and idempotent database seeding.
+- Diagnostic connector, adapter cable, connection profile and connection-test database models and migration
+  `0004`; raw CAN logs can reference the connection profile used.
+- Cable editor and validation for crossed/missing CAN lines, battery-pin hazards, missing ground, shield errors,
+  OEM-defined pins and interface-power safety.
+- Extended hardware capabilities for channels, switchable termination, voltage measurement, electrical-fault
+  reporting and 24 V supply acceptance; full simulated implementations.
+- Simulated wrong bitrate, ignition off, crossed/open cable, error-frame, bus-off, voltage and CAN2 conditions.
+- Seven-step Connect to Truck wizard with passive bitrate detection, mandatory pre-connection checklist,
+  connection checks and profile saving.
+- Connection & Connector page with schematic pinout, cable map, six-layer path diagram, live bus/ECU status,
+  safety banners, connection log and profile management.
+- Connector Test screen with passive CAN presence statistics, ordered troubleshooting guidance, recorded CAN
+  High/Low verification and interface voltage checks.
+- Central connection-safety service; danger warnings are audited and error-passive/bus-off states force the
+  existing transmit guard to remain listen-only.
+- Service-boundary enforcement rejects unsafe cable mappings and OEM-defined pin use without an explicit,
+  audited wiring-diagram acknowledgement, including passive bitrate auto-detection.
+- English and French UI text, `docs/connectors.md`, and dedicated catalog, validation, simulation, safety,
+  profile, migration, wizard and GUI tests.
+
+### Verification
+- 250 automated tests pass on Python 3.12.
+- `app.communication.connectors.validation` and `app.services.connection_safety` both have 100% line coverage.
+
 ## [0.3.0] — Stage 02 J1939 core (passive) — validated 2026-10-26
 
 ### Decisions (owner, 2026-10-25)

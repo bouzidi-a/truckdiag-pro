@@ -4,22 +4,24 @@ Branch: `stage/03-diagnostic-connector` · Depends on: stage 02 · Read first: `
 `docs/01-connector-module-request.md` (the owner's full request — the source for this stage),
 spec §2, §11, §13.
 
-## Open decisions
+## Resolved decisions
+
+The owner accepted the defaults for D17–D20 on 2026-10-26.
+
 - **D17 Which connectors the first version supports fully.** The owner asked for the SAE J1939 9-pin Deutsch
   (Type 1 / Type 2) first. That connector is mainly a North American standard; European trucks such as Renault
   Premium Lander, MAN TGA/TGS and Volvo FH commonly have a 16-pin OBD-style diagnostic socket instead (some older
-  ones have OEM-specific round connectors). Default in this prompt: **9-pin Deutsch Type 1 and Type 2 fully
+  ones have OEM-specific round connectors). Accepted decision: **9-pin Deutsch Type 1 and Type 2 fully
   modelled; "16-pin OBD (J1962 / ISO 15031-3 Type B, 24 V)" and "OEM-specific connector" appear in the selector
   as definitions with every pin marked "verify with OEM wiring diagram"** — no pin is used by the app from such a
-  definition until the owner supplies a sourced pinout. The owner may decide to promote the 16-pin connector to
-  full support in this stage.
-- **D18 Default adapter-cable preset.** Default: "Deutsch 9-pin → DB9 (common)" = DB9 2 → D (CAN Low),
+  definition until the owner supplies a sourced pinout.
+- **D18 Default adapter-cable preset.** Accepted decision: "Deutsch 9-pin → DB9 (common)" = DB9 2 → D (CAN Low),
   DB9 3 → A (ground), DB9 7 → C (CAN High), DB9 9 → B (battery +), labelled "common — check your cable's
   documentation". Users can create their own cable mappings.
 - **D19 Battery-voltage thresholds** for the interface-measured voltage (24 V trucks). Defaults (configurable,
-  labelled `requires_oem_verification`): warn below 24.0 V with engine off, critical below 22.0 V, warn above
+  accepted and labelled `requires_oem_verification`): warn below 24.0 V with engine off, critical below 22.0 V, warn above
   30.0 V, "unstable" if the value moves more than 1.0 V within 10 s.
-- **D20 Powering the interface from the truck.** Default: a cable mapping's "supplies interface power from pin B"
+- **D20 Powering the interface from the truck.** Accepted decision: a cable mapping's "supplies interface power from pin B"
   flag is **off**; turning it on requires the interface definition to say it accepts 24 V on that pin.
 
 ## Goal
@@ -179,4 +181,5 @@ the right guidance and warnings. `docs/connectors.md` written. Tests green; CHAN
 2. Run the wizard in simulation, then provoke: wrong bitrate, swapped CAN lines, ignition off, low voltage.
    Is the guidance what you would tell an apprentice?
 3. Check the cable preset against the cable you actually use (photo of its pinout label or documentation).
-4. Decide D17 (16-pin OBD support now or later), D18, D19, D20.
+4. Confirm the accepted D17–D20 defaults are implemented as intended: 9-pin support with verified placeholders,
+   the documented cable preset, configurable voltage thresholds and 24 V interface power off by default.

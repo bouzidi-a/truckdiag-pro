@@ -50,6 +50,8 @@ class SimulatedVehicleConfig:
     tick_s: float = 0.005
     error_frames_on_bitrate_mismatch_fps: int = 10
     ignition_on: bool = True
+    lines_swapped: bool = False  # CAN High/Low crossed in the cable: only errors, like a wrong bitrate (stage 03)
+    background_error_fps: int = 0  # error frames between valid frames (simulated bus fault, stage 03)
     ecus: tuple[SimulatedEcuConfig, ...] = field(default_factory=default_ecu_configs)
     extra: dict[str, object] = field(default_factory=dict)
 
@@ -129,8 +131,8 @@ class SimulatedVehicle:
             for _ in range(pending_errors):
                 self._send(can.Message(is_error_frame=True))
 
-            if self.config.ignition_on and not self.bitrate_matches:
-                # Wrong bitrate on a real bus: the interface sees only errors, never valid frames.
+            if self.config.ignition_on and (not self.bitrate_matches or self.config.lines_swapped):
+                # Wrong bitrate or crossed CAN lines on a real bus: the interface sees only errors, never valid frames.
                 due = int((now - start) * self.config.error_frames_on_bitrate_mismatch_fps)
                 while error_sent < due:
                     self._send(can.Message(is_error_frame=True))
@@ -153,6 +155,10 @@ class SimulatedVehicle:
                             )
                         )
                         next_due[index] += spec.period_s
+                due = int((now - start) * self.config.background_error_fps)
+                while error_sent < due:
+                    self._send(can.Message(is_error_frame=True))
+                    error_sent += 1
                 due = int((now - start) * self.config.extra_load_fps)
                 while extra_sent < due:
                     self._send(

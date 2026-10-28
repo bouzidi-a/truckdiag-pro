@@ -1,0 +1,98 @@
+seed_version: 1
+connectors:
+  - connector_id: deutsch_9_pin_type_1
+    connector_name: J1939 9-pin Deutsch Type 1
+    connector_standard: SAE J1939-13
+    manufacturer_style: Deutsch HD10 style
+    gender: female
+    number_of_pins: 9
+    connector_color: black
+    supported_bus_speeds: [250000]
+    typical_bitrate: 250000
+    supported_protocols: [SAE J1939, SAE J1708/J1587]
+    pin_map: &deutsch_pins
+      - {pin: A, function_key: battery_negative, signal_class: battery_negative, channel: null, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: B, function_key: battery_positive, signal_class: battery_positive, channel: null, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: C, function_key: primary_can_high, signal_class: can_high, channel: CAN1, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: D, function_key: primary_can_low, signal_class: can_low, channel: CAN1, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: E, function_key: shield, signal_class: shield, channel: CAN1, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: F, function_key: j1708_positive, signal_class: j1708_pos, channel: null, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: G, function_key: j1708_negative, signal_class: j1708_neg, channel: null, verification: standard, source: "SAE J1939-13 reference"}
+      - {pin: H, function_key: oem_can_high, signal_class: oem_defined, channel: CAN2, possible_signal: can_high, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: J, function_key: oem_can_low, signal_class: oem_defined, channel: CAN2, possible_signal: can_low, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+    vehicle_profiles: []
+    safety_notes: [safety.verify_moulded_letters, safety.power_pin_24v]
+    documentation_reference: docs/connectors.md
+    source: "SAE J1939-13 reference; no standard text reproduced"
+    verification: standard
+    support_level: full
+
+  - connector_id: deutsch_9_pin_type_2
+    connector_name: J1939 9-pin Deutsch Type 2
+    connector_standard: SAE J1939-13
+    manufacturer_style: Deutsch HD10 style
+    gender: female
+    number_of_pins: 9
+    connector_color: green
+    supported_bus_speeds: [250000, 500000]
+    typical_bitrate: 500000
+    supported_protocols: [SAE J1939, SAE J1708/J1587]
+    pin_map: *deutsch_pins
+    vehicle_profiles: []
+    safety_notes: [safety.verify_moulded_letters, safety.power_pin_24v]
+    documentation_reference: docs/connectors.md
+    source: "SAE J1939-13 reference; mating compatibility must be verified for the vehicle and interface"
+    verification: standard
+    support_level: full
+
+  - connector_id: obd_16_pin_24v
+    connector_name: 16-pin OBD-style connector (24 V vehicle)
+    connector_standard: ISO 15031-3 / SAE J1962-style physical connector
+    manufacturer_style: OBD-style Type B
+    gender: female
+    number_of_pins: 16
+    connector_color: null
+    supported_bus_speeds: []
+    typical_bitrate: null
+    supported_protocols: []
+    pin_map:
+      - {pin: "1", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "2", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "3", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "4", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "5", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "6", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "7", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "8", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "9", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "10", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "11", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "12", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "13", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "14", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "15", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+      - {pin: "16", function_key: unassigned, signal_class: unused, channel: null, verification: requires_oem_verification, source: "Verify with OEM wiring diagram"}
+    vehicle_profiles: []
+    safety_notes: [safety.oem_pinout_required]
+    documentation_reference: docs/connectors.md
+    source: "Connector shape reference only; truck pin assignment requires OEM documentation"
+    verification: requires_oem_verification
+    support_level: not_supported_yet
+
+  - connector_id: oem_specific
+    connector_name: OEM-specific diagnostic connector
+    connector_standard: OEM-specific
+    manufacturer_style: OEM-specific
+    gender: unknown
+    number_of_pins: null
+    connector_color: null
+    supported_bus_speeds: []
+    typical_bitrate: null
+    supported_protocols: []
+    pin_map: []
+    vehicle_profiles: []
+    safety_notes: [safety.oem_pinout_required]
+    documentation_reference: docs/connectors.md
+    source: "No universal pin assignment; verify with OEM service information"
+    verification: requires_oem_verification
+    support_level: not_supported_yet

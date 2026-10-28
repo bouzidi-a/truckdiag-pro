@@ -7,12 +7,17 @@ A ``HardwareInterface`` turns the electrical CAN bus into ``CanFrame`` objects f
 Stage 01 is **listen-only** (owner decision D9, 2026-10-21): interfaces have no transmit method at all.
 Anything that would send a frame must go through ``app.communication.transmit_guard.TransmitGuard``, which
 currently refuses every frame.
+
+Stage 03 adds the capabilities a connection needs to be checked safely: CAN channels (CAN1 / CAN2 / custom names),
+the interface's own 120 Ω termination (default **off**: the truck's bus is already terminated), battery-voltage
+measurement between connector pins A and B, and electrical-fault reporting. Real interfaces implement them in
+stage 07; the simulator implements all of them.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import StrEnum
 
 from app.communication.frame import CanFrame
@@ -20,6 +25,7 @@ from app.communication.frame import CanFrame
 SUPPORTED_BITRATES = (125_000, 250_000, 500_000, 1_000_000)
 DEFAULT_BITRATE = 250_000  # typical primary J1939 bus
 DEFAULT_CHANNEL = "CAN1"
+SECONDARY_CHANNEL = "CAN2"  # OEM-defined (9-pin Deutsch pins H/J): verify with OEM wiring diagram
 
 
 class BusState(StrEnum):
@@ -44,12 +50,22 @@ class InterfaceCapabilities:
     supports_11bit: bool = True
     supports_29bit: bool = True
     reports_error_counters: bool = False
-    # Filled in by stage 03 / 07 (termination, voltage measurement, electrical-fault reporting).
-    extra: dict[str, bool] = field(default_factory=dict)
+    #: The interface can switch its own 120 Ω CAN termination on and off.
+    supports_termination: bool = False
+    #: The interface measures the vehicle battery voltage between connector pins A and B.
+    can_measure_voltage: bool = False
+    #: The interface reports electrical faults (short circuit, over-voltage on its inputs …).
+    reports_electrical_fault: bool = False
+    #: The interface documentation permits a 24 V supply on its power-input pin (owner decision D20).
+    accepts_24v_supply: bool = False
 
 
 class InterfaceError(RuntimeError):
     """The interface could not be opened or used."""
+
+
+class CapabilityNotSupportedError(InterfaceError):
+    """The interface does not have the requested capability."""
 
 
 class InterfaceLostError(InterfaceError):
@@ -65,6 +81,8 @@ class HardwareInterface(ABC):
     def __init__(self) -> None:
         self.bitrate: int | None = None
         self.channel: str | None = None
+        # The truck's bus is already terminated: the interface's own 120 Ω resistor stays off by default.
+        self.termination = False
 
     @property
     @abstractmethod
@@ -109,3 +127,23 @@ class HardwareInterface(ABC):
 
     def error_counters(self) -> ErrorCounters | None:
         return None
+
+    # --- stage 03 capabilities (optional; check ``capabilities`` first) ---
+
+    def set_termination(self, enabled: bool) -> None:
+        """Switch the interface's own 120 Ω termination. Off unless the user knows it is needed."""
+        if enabled and not self.capabilities.supports_termination:
+            raise CapabilityNotSupportedError(f"{self.name} cannot switch CAN termination")
+        self.termination = enabled
+        self._apply_termination(enabled)
+
+    def _apply_termination(self, enabled: bool) -> None:  # noqa: B027 (optional hook)
+        """Hardware-specific part of ``set_termination`` (stage 07)."""
+
+    def read_voltage(self) -> float | None:
+        """Battery voltage between connector pins A and B in volts, or None if not measured."""
+        return None
+
+    def electrical_fault(self) -> bool:
+        """True while the interface reports an electrical fault (then: disconnect guidance)."""
+        return False

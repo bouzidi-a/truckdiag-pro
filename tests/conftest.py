@@ -13,6 +13,7 @@ from app.core.config import AppSettings  # noqa: E402
 from app.core.context import AppContext  # noqa: E402
 from app.services.audit import AuditService  # noqa: E402
 from app.services.connection import ConnectionManager  # noqa: E402
+from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog  # noqa: E402
 from app.services.db import Database  # noqa: E402
 
 
@@ -37,7 +38,14 @@ def audit(db: Database) -> AuditService:
 
 
 @pytest.fixture
-def context(data_dir: Path, db: Database, audit: AuditService) -> AppContext:
+def catalog(db: Database, audit: AuditService) -> ConnectorCatalog:
+    catalog = ConnectorCatalog(db, audit)
+    catalog.load_seed()
+    return catalog
+
+
+@pytest.fixture
+def context(data_dir: Path, db: Database, audit: AuditService, catalog: ConnectorCatalog) -> AppContext:
     return AppContext(
         data_dir=data_dir,
         settings_path=paths.settings_path(data_dir),
@@ -45,6 +53,8 @@ def context(data_dir: Path, db: Database, audit: AuditService) -> AppContext:
         db=db,
         audit=audit,
         connection=ConnectionManager(audit, db, data_dir),
+        catalog=catalog,
+        profiles=ConnectionProfiles(db, audit),
     )
 
 

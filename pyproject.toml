@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "truckdiag-pro"
-version = "0.3.0"
+version = "0.4.0"
 description = "Offline-first, diagnostics-only J1939 truck diagnostic application"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -17,6 +17,7 @@ dependencies = [
     "pydantic==2.14.1",
     "platformdirs==4.13.5",
     "python-can==4.6.1",
+    "PyYAML==6.0.3",
 ]
 
 [project.optional-dependencies]

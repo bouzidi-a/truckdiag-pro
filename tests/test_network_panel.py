@@ -1,7 +1,7 @@
 """Network panel in the Connection tab (stage 02): ECU list and simple DTC list, EN and FR."""
 
 from app.gui.main_window import MainWindow
-from app.gui.tabs.connection_tab import ConnectionTab
+from app.gui.pages.connection_page import ConnectionPage
 
 
 def _cells(table, column):
@@ -12,7 +12,7 @@ def test_network_panel_shows_ecus_and_dtcs(qtbot, context):
     window = MainWindow(context)
     qtbot.addWidget(window)
     window.show()
-    tab: ConnectionTab = window.tab_widgets["connection"]
+    tab: ConnectionPage = window.tab_widgets["connection"]
     panel = tab.network_panel
     assert "Listen-only" in panel.note_label.text()
     assert "does not prove" in panel.dtc_note.text()

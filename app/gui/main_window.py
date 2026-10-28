@@ -14,7 +14,7 @@ from app import __version__
 from app.core.config import save_settings
 from app.core.context import AppContext
 from app.core.logging_setup import set_level
-from app.gui.tabs.connection_tab import ConnectionTab
+from app.gui.pages.connection_page import ConnectionPage
 from app.gui.tabs.placeholder_tab import PlaceholderTab
 from app.gui.tabs.settings_tab import SettingsTab
 from app.gui.theme import apply_theme
@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 # (tab key, stage that builds the real screen). Order follows the spec §13.
 TAB_SPECS: list[tuple[str, str | None]] = [
     ("dashboard", "06"),
-    ("connection", "01"),  # basic tab now; stage 03 turns it into the Connection & Connector page
+    ("connection", "03"),  # Connection & Connector page
     ("vehicle_profile", "09"),
     ("fault_codes", "04"),
     ("live_data", "06"),
@@ -57,7 +57,13 @@ class MainWindow(QMainWindow):
             if key == "settings":
                 widget: QWidget = SettingsTab(context.settings, context.data_dir, self.apply_settings_change)
             elif key == "connection":
-                widget = ConnectionTab(context.connection, self.update_connection_status)
+                widget = ConnectionPage(
+                    context.connection,
+                    context.catalog,
+                    context.profiles,
+                    self.update_connection_status,
+                    lambda: self.context.settings.voltage_thresholds,
+                )
             else:
                 widget = PlaceholderTab(key, stage or "")
             self.tab_widgets[key] = widget
@@ -114,9 +120,9 @@ class MainWindow(QMainWindow):
         self.set_mode_indicator("mode.simulation_listen_only" if info.is_simulation else "mode.listen_only")
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt API)
-        connection_tab = self.tab_widgets["connection"]
-        if isinstance(connection_tab, ConnectionTab) and self.context.connection.is_connected:
-            connection_tab.disconnect_bus()
+        connection_page = self.tab_widgets["connection"]
+        if isinstance(connection_page, ConnectionPage) and self.context.connection.is_connected:
+            connection_page.disconnect_bus()
         super().closeEvent(event)
 
     def set_mode_indicator(self, key: str) -> None:

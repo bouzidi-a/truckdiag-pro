@@ -16,6 +16,7 @@ from app.core.logging_setup import setup_logging
 from app.i18n import set_language
 from app.services.audit import AuditCategory, AuditService
 from app.services.connection import ConnectionManager
+from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
 from app.services.db import Database
 
 log = logging.getLogger(__name__)
@@ -34,6 +35,8 @@ def create_context() -> AppContext:
     db.ensure_app_meta()
     set_language(settings.language.value)
     audit = AuditService(db)
+    catalog = ConnectorCatalog(db, audit)
+    catalog.load_seed()
     return AppContext(
         data_dir=data,
         settings_path=settings_file,
@@ -41,6 +44,8 @@ def create_context() -> AppContext:
         db=db,
         audit=audit,
         connection=ConnectionManager(audit, db, data),
+        catalog=catalog,
+        profiles=ConnectionProfiles(db, audit),
     )
 
 

@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.4.0] — Stage 03 diagnostic connector — awaiting owner review 2026-10-28
+## [0.4.0] — Stage 03 diagnostic connector — validated 2026-10-28
 
 ### Decisions
 - D17: fully support SAE J1939 9-pin Deutsch Type 1/2 definitions; keep 16-pin OBD-style and OEM-specific

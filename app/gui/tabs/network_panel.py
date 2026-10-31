@@ -11,7 +11,6 @@ from collections.abc import Callable
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QGroupBox,
     QHeaderView,
     QLabel,
     QSplitter,
@@ -21,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.gui.design.glass import GlassCard
 from app.i18n import tr
 from app.protocols.j1939.dm import DiagnosticMessage, LampFlash, LampState
 from app.services.ecu_discovery import EcuDiscovery, EcuInfo
@@ -107,7 +107,7 @@ def dtc_rows(ecus: list[EcuInfo]) -> list[tuple[str, ...]]:
     return rows
 
 
-class NetworkPanel(QGroupBox):
+class NetworkPanel(GlassCard):
     def __init__(self, discovery_source: Callable[[], EcuDiscovery | None], parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._discovery_source = discovery_source
@@ -186,7 +186,6 @@ class NetworkPanel(QGroupBox):
         return True
 
     def retranslate_ui(self) -> None:
-        self.setTitle(tr("network.box"))
         self.note_label.setText(tr("network.passive_note"))
         self.ecu_title.setText(tr("network.ecus"))
         self.dtc_title.setText(tr("network.dtcs"))

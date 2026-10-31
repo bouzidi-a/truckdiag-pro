@@ -429,7 +429,7 @@
   "sim.fault.none": "None",
   "sim.fault.error_frames": "Error frames",
   "sim.fault.bus_off": "Errors, then bus-off",
-  "sim.can2": "Truck has a second CAN bus (CAN2)",
+  "sim.can2": "Second CAN bus (CAN2)",
   "sim.electrical_fault": "Interface electrical fault",
   "sim.note": "Simulation only. Voltage and electrical fault change at once; the rest applies at the next connection.",
   "connector_test.status_box": "Physical link",
@@ -517,5 +517,10 @@
   "pin_function.j1708_positive": "J1708 positive",
   "pin_function.j1708_negative": "J1708 negative",
   "cable.default.verify_documentation": "Check your cable and interface documentation before use.",
-  "connection.statistics.tx_rx": "TX {tx} / RX {rx}"
+  "connection.statistics.tx_rx": "TX {tx} / RX {rx}",
+  "nav.subtitle": "J1939 diagnostics · {version}",
+  "nav.group.diagnose": "Diagnose",
+  "nav.group.assistants": "Assistants",
+  "nav.group.workshop": "Workshop",
+  "tab.settings.description": "Language, theme, stale-value timeout and data folder."
 }

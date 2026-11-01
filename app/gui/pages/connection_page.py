@@ -56,6 +56,7 @@ from app.communication.interface import (
 from app.communication.simulated import SimulatedInterface
 from app.core.config import VoltageThresholds
 from app.gui.bus_bridge import BusBridge
+from app.gui.design.glass import GlassCard
 from app.gui.connector_texts import (
     SEVERITY_COLORS,
     bitrate_text,
@@ -82,6 +83,7 @@ from app.services.connector_tests import PRESENCE_TEST_DURATION_S, PathSegment, 
 __all__ = ["MAX_TABLE_ROWS", "ConnectionPage"]
 
 WARNING_SEPARATOR = " · "
+SETUP_PANEL_MIN_WIDTH = 560
 LOG_REFRESH_MS = 2000
 LOG_LIMIT = 200
 _LOG_USER_ACTIONS = {
@@ -123,14 +125,15 @@ class SimulatedTruckPanel(QGroupBox):
         self.note.setWordWrap(True)
         self._labels: dict[str, QLabel] = {key: QLabel() for key in ("bitrate", "wiring", "voltage", "fault")}
         form = QFormLayout(self)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         form.addRow(self._labels["bitrate"], self.bitrate_combo)
-        form.addRow("", self.ignition_check)
+        form.addRow(self.ignition_check)
         form.addRow(self._labels["wiring"], self.wiring_combo)
         form.addRow(self._labels["voltage"], self.voltage_spin)
-        form.addRow("", self.unstable_check)
+        form.addRow(self.unstable_check)
         form.addRow(self._labels["fault"], self.fault_combo)
         form.addRow("", self.can2_check)
-        form.addRow("", self.electrical_check)
+        form.addRow(self.electrical_check)
         form.addRow(self.note)
         for signal in (self.bitrate_combo.currentIndexChanged, self.wiring_combo.currentIndexChanged,
                        self.fault_combo.currentIndexChanged, self.voltage_spin.valueChanged):
@@ -212,6 +215,7 @@ class ConnectionPage(QWidget):
 
         # --- actions ---
         self.wizard_button = QPushButton()
+        self.wizard_button.setProperty("primary", True)
         self.wizard_button.clicked.connect(self.open_wizard)
         self.connect_button = QPushButton()
         self.connect_button.clicked.connect(self.toggle_connection)
@@ -261,11 +265,10 @@ class ConnectionPage(QWidget):
         self.delete_cable_button = QPushButton()
         self.delete_cable_button.clicked.connect(self.delete_cable)
         self.mapping = CableMappingTable()
-        cable_buttons = QHBoxLayout()
-        for button in (self.new_cable_button, self.copy_cable_button, self.edit_cable_button,
-                       self.delete_cable_button):
-            cable_buttons.addWidget(button)
-        cable_buttons.addStretch(1)
+        cable_buttons = QGridLayout()  # 2 x 2: fits the narrow setup panel with the larger UI-trial controls
+        for index, button in enumerate((self.new_cable_button, self.copy_cable_button, self.edit_cable_button,
+                                        self.delete_cable_button)):
+            cable_buttons.addWidget(button, *divmod(index, 2))
         cable_layout = QVBoxLayout(self.cable_box)
         cable_layout.addWidget(self.cable_combo)
         cable_layout.addLayout(cable_buttons)
@@ -289,7 +292,7 @@ class ConnectionPage(QWidget):
         interface_form.addRow(self.interface_label, self.interface_combo)
         interface_form.addRow(self.channel_label, self.channel_combo)
         interface_form.addRow(self.bitrate_label, self.bitrate_combo)
-        interface_form.addRow("", self.termination_check)
+        interface_form.addRow(self.termination_check)
         interface_form.addRow(self.termination_note)
 
         self.sim_panel = SimulatedTruckPanel(self._on_simulation_changed)
@@ -304,6 +307,11 @@ class ConnectionPage(QWidget):
         self.setup_scroll = QScrollArea()
         self.setup_scroll.setWidgetResizable(True)
         self.setup_scroll.setWidget(setup_content)
+        # Long connector / cable names must not widen the panel: combos elide, the panel keeps a usable width.
+        for combo in setup_content.findChildren(QComboBox):
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(12)
+        self.setup_scroll.setMinimumWidth(SETUP_PANEL_MIN_WIDTH)
 
         # --- right: bus & ECUs ---
         self.status_box = QGroupBox()
@@ -312,6 +320,7 @@ class ConnectionPage(QWidget):
         self.status_values: dict[str, QLabel] = {}
         for column, key in enumerate(("bus_state", "fps", "load", "total", "errors", "counters", "unique_ids")):
             name, value = QLabel(), QLabel(tr("value.none"))
+            name.setObjectName("statusName")
             value.setObjectName("statusValue")
             self._status_names[key], self.status_values[key] = name, value
             status.addWidget(name, 0, column)
@@ -335,7 +344,7 @@ class ConnectionPage(QWidget):
         bus_layout.addWidget(self.network_panel, 1)
 
         # --- right: raw frames ---
-        self.frames_box = QWidget()
+        self.frames_box = GlassCard()
         self.pause_check = QCheckBox()
         self.filter_edit = QLineEdit()
         self.filter_edit.textChanged.connect(lambda text: self.model.set_filter(text))
@@ -369,7 +378,11 @@ class ConnectionPage(QWidget):
         self.log_list = QListWidget()
         self.log_list.setWordWrap(True)
 
+        # Segmented control (UI trial): one full-height view at a time.
         self.right_tabs = QTabWidget()
+        self.right_tabs.setObjectName("segmentedHost")
+        self.right_tabs.tabBar().setObjectName("segmented")
+        self.right_tabs.tabBar().setDrawBase(False)
         self.right_tabs.addTab(bus_tab, "")
         self.right_tabs.addTab(self.frames_box, "")
         self.right_tabs.addTab(self.test_page, "")
@@ -853,7 +866,8 @@ class ConnectionPage(QWidget):
         lines = [warning_text(w) for w in warnings if w.severity >= Severity.WARNING]
         separator = "<br>"
         self.safety_banner.setText(separator.join(lines))
-        self.safety_banner.setStyleSheet(f"background:{SEVERITY_COLORS[top]};color:white;padding:6px;border-radius:4px;")
+        self.safety_banner.setStyleSheet(
+            f"background:{SEVERITY_COLORS[top]};color:white;padding:6px 12px;border-radius:10px;font-weight:600;")
 
     def show_danger_dialog(self, texts: list[str]) -> None:
         if self.danger_dialog is not None:
@@ -867,10 +881,13 @@ class ConnectionPage(QWidget):
     def show_warnings(self, warnings: frozenset[BusWarning]) -> None:
         if warnings:
             self.warnings_label.setText(WARNING_SEPARATOR.join(tr(f"warning.{w.value}") for w in sorted(warnings)))
-            self.warnings_label.setStyleSheet("background:#b42318;color:white;padding:6px;border-radius:4px;")
         else:
             self.warnings_label.setText(tr("warning.none") if self.manager.is_connected else "")
-            self.warnings_label.setStyleSheet("")
+        alert = bool(warnings)
+        if self.warnings_label.property("alert") != alert:
+            self.warnings_label.setProperty("alert", alert)  # colours come from the theme stylesheet
+            self.warnings_label.style().unpolish(self.warnings_label)
+            self.warnings_label.style().polish(self.warnings_label)
 
     def _update_diagram(self) -> None:
         self.diagram.set_state(self.manager.is_connected, self.broken_segment)

@@ -95,6 +95,7 @@ class ConnectorTestPage(QWidget):
         self.values: dict[str, QLabel] = {}
         for index, key in enumerate(STATUS_KEYS):
             name, value = QLabel(), QLabel(tr("value.none"))
+            name.setObjectName("statusName")
             value.setObjectName("statusValue")
             value.setWordWrap(True)
             value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)

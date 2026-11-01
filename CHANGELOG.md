@@ -3,6 +3,21 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [Unreleased] — UI: Liquid Glass style on top of stage 03 — validated 2026-11-01
+
+### Added
+- Liquid Glass look (branch `ui/liquid-glass-trial`, merged here on top of the validated stage 03): design tokens
+  for light and dark, blurred colour backdrop, frosted cards, capsule controls, sidebar navigation with a sliding
+  selection pill, page fade-in, coloured mode pill. Pure Qt, no platform-specific APIs.
+
+### Changed
+- Stage 03 screens use the new style: the Connection & Connector page's right side is a segmented control
+  (Bus & ECUs / Raw frames / Connector test / Connection log), status names and the bus-warning banner follow the
+  theme, "Connect to Truck…" and the wizard's Next/Finish buttons are accent buttons.
+- Setup panel of the Connection & Connector page keeps a usable width: long connector/cable names no longer widen
+  it (the pinout drawing was scrolled out of view), checkbox rows span the panel, cable buttons sit on two rows.
+- Simulated-truck option shortened to "Second CAN bus (CAN2)" / "Second bus CAN (CAN2)".
+
 ## [0.4.0] — Stage 03 diagnostic connector — validated 2026-10-28
 
 ### Decisions

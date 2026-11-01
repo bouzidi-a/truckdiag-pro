@@ -82,8 +82,10 @@ class ScanSnapshotService:
         *,
         connection_id: str,
         session_id: int | None = None,
+        is_training: bool = False,
     ) -> SavedScanSnapshot:
-        return self.save(discovery.snapshot(), connection_id=connection_id, session_id=session_id)
+        return self.save(discovery.snapshot(), connection_id=connection_id, session_id=session_id,
+                         is_training=is_training)
 
     def save(
         self,
@@ -91,6 +93,7 @@ class ScanSnapshotService:
         *,
         connection_id: str,
         session_id: int | None = None,
+        is_training: bool = False,
     ) -> SavedScanSnapshot:
         if not connection_id:
             raise ValueError("connection_id is required")
@@ -98,6 +101,7 @@ class ScanSnapshotService:
         payload = {
             "connection_id": connection_id,
             "created_at": created_at.isoformat(),
+            "is_training": is_training,
             "ecus": [_ecu_payload(ecu) for ecu in sorted(ecus, key=lambda item: item.source_address)],
         }
         digest = hashlib.sha256(canonical_bytes(payload)).hexdigest()
@@ -107,6 +111,7 @@ class ScanSnapshotService:
             created_at=created_at,
             payload=payload,
             payload_hash=digest,
+            is_training=is_training,
         )
         with self._db.session() as session:
             session.add(row)

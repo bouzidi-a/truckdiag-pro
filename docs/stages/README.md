@@ -14,7 +14,7 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | 02 | J1939 core: IDs, transport protocol, address claim, ECU discovery, DM1/DM2 decoding | [stage-02-j1939-core.md](stage-02-j1939-core.md) | validated |
 | 03 | Diagnostic connector (9-pin Deutsch), adapter cables, connection wizard, connector test | [stage-03-diagnostic-connector.md](stage-03-diagnostic-connector.md) | validated |
 | 04 | Fault-code engine and SPN/FMI knowledge base, Fault codes tab, DM3 guard | [stage-04-fault-code-engine.md](stage-04-fault-code-engine.md) | validated |
-| 05 | Simulator scenarios, fault injection, training mode | [stage-05-simulator-and-training.md](stage-05-simulator-and-training.md) | in progress |
+| 05 | Simulator scenarios, fault injection, training mode | [stage-05-simulator-and-training.md](stage-05-simulator-and-training.md) | awaiting owner review |
 | 06 | Live data: decoding, staleness, dashboard, graphs, recording, export, playback | [stage-06-live-data.md](stage-06-live-data.md) | not started |
 | 07 | Real CAN interfaces on Windows + truck test checklist | [stage-07-real-adapters.md](stage-07-real-adapters.md) | not started |
 | 08 | Vehicle sessions, guided workflow, test plans, repairs | [stage-08-sessions-and-workflow.md](stage-08-sessions-and-workflow.md) | not started |
@@ -68,7 +68,7 @@ Defaults are used in the stage prompts until the owner decides otherwise.
 | D3 | ORM and migrations | **Decided 2026-10-21:** SQLAlchemy 2.0 + Alembic — not SQLModel | 00 and all DB work |
 | D4 | Live graphs | PyQtGraph (PNG export reused for PDF) — no Matplotlib | 06, 12 |
 | D5 | PDF library | ReportLab — not WeasyPrint | 12 |
-| D6 | Profile format | YAML (safe loader) validated by Pydantic | 09 (also scenario files in 05) |
+| D6 | Profile format | **Decided 2026-11-01:** YAML (safe loader) validated by Pydantic, for scenario files (05) and profiles (09) | 09 (also scenario files in 05) |
 | D7 | Packaging | PyInstaller one-folder + Inno Setup installer | 13 |
 | D8 | Python version | **Decided 2026-10-21:** 3.12 | 00 |
 | D9 | Transmit policy | **Partly decided 2026-10-21: listen-only only, for now** (stages 01+). **Confirmed 2026-10-25 for stage 02:** passive only. **Confirmed 2026-10-30 for stage 04:** real interfaces remain listen-only; the full DM3 safety workflow is simulator-only; DM11 is excluded from v1. Proposed later: Three levels: listen-only (default) / read requests after one confirmation per connection / each write confirmed individually | 01, 02, 03, 04, 07 |

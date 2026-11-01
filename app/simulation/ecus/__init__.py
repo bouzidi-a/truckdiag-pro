@@ -6,11 +6,17 @@ from app.simulation.ecus.engine import engine_config
 from app.simulation.ecus.transmission import transmission_config
 
 
+from app.simulation.ecus.air import air_config  # noqa: E402
+from app.simulation.ecus.body import body_config  # noqa: E402
+
+
 def default_ecu_configs() -> tuple[SimulatedEcuConfig, ...]:
     return (engine_config(), transmission_config(), ebs_config())
 
 
 __all__ = [
+    "air_config",
+    "body_config",
     "SimulatedDtc",
     "SimulatedEcu",
     "SimulatedEcuConfig",

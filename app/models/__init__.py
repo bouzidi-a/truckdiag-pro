@@ -8,6 +8,7 @@ from app.models.connection import AdapterCableRow, ConnectionProfile, Connection
 from app.models.dtc_reading import DtcReading
 from app.models.ecu import Ecu
 from app.models.knowledge import FmiDefinition, FaultGuidance, SpnDefinition, UserNote
+from app.models.training import TrainingAttempt
 from app.models.scan_snapshot import ScanSnapshot, ScanSnapshotImmutableError
 
 __all__ = [
@@ -27,5 +28,6 @@ __all__ = [
     "ScanSnapshot",
     "ScanSnapshotImmutableError",
     "SpnDefinition",
+    "TrainingAttempt",
     "UserNote",
 ]

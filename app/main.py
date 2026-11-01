@@ -19,6 +19,7 @@ from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
 from app.services.knowledge_base import KnowledgeBase
 from app.services.scan_snapshots import ScanSnapshotService
+from app.services.training import TrainingService
 from app.services.db import Database
 
 log = logging.getLogger(__name__)
@@ -41,17 +42,19 @@ def create_context() -> AppContext:
     catalog.load_seed()
     knowledge = KnowledgeBase(db)
     knowledge.load_seed()
+    connection = ConnectionManager(audit, db, data)
     return AppContext(
         data_dir=data,
         settings_path=settings_file,
         settings=settings,
         db=db,
         audit=audit,
-        connection=ConnectionManager(audit, db, data),
+        connection=connection,
         catalog=catalog,
         profiles=ConnectionProfiles(db, audit),
         knowledge=knowledge,
         snapshots=ScanSnapshotService(db, audit),
+        training=TrainingService(connection, db, audit),
     )
 
 

@@ -1,0 +1,142 @@
+# TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
+# Schema: app/simulation/scenario.py. Raise `version` when you change this file.
+scenario_id: s03_low_battery_no_start
+version: 1
+seed: 3
+title:
+  en: 3. Low battery — no start
+  fr: 3. Batterie faible — pas de démarrage
+description:
+  en: Ignition on, engine off. The battery voltage drops; ECUs report it and some stop answering.
+  fr: Contact mis, moteur arrêté. La tension batterie baisse ; les calculateurs le signalent et certains ne répondent
+    plus.
+truck:
+  en: Fictional 4x2 tractor, 24 V, 9-pin Deutsch diagnostic socket (simulation only).
+  fr: Tracteur 4x2 fictif, 24 V, prise de diagnostic Deutsch 9 broches (simulation uniquement).
+connection:
+  battery_voltage: 21.5
+ecus:
+- key: engine
+  address: 0
+  address_source: 'SAE J1939 base document, preferred address 0 (Engine #1)'
+  function: 0
+  identity_number: 921600
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 61444
+    period_s: 0.05
+  - pgn: 65262
+    period_s: 1.0
+  - pgn: 65263
+    period_s: 0.5
+  - pgn: 65266
+    period_s: 0.1
+  - pgn: 65270
+    period_s: 0.5
+- key: transmission
+  address: 3
+  address_source: 'SAE J1939 base document, preferred address 3 (Transmission #1)'
+  function: 3
+  identity_number: 921603
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 65265
+    period_s: 0.1
+- key: ebs
+  address: 11
+  address_source: SAE J1939 base document, preferred address 11 (Brakes - System Controller)
+  function: 9
+  identity_number: 921611
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65215
+    period_s: 0.1
+- key: body
+  address: 33
+  address_source: SAE J1939 base document, preferred address 33 (Body Controller)
+  function: 128
+  identity_number: 921633
+  min_voltage_v: 12.0
+  broadcasts:
+  - pgn: 65269
+    period_s: 1.0
+  - pgn: 65271
+    period_s: 1.0
+- key: air
+  address: 48
+  address_source: Simulator choice — requires OEM verification
+  function: 129
+  identity_number: 921648
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65198
+    period_s: 1.0
+signals:
+  engine_speed:
+    kind: constant
+    value: 0
+  engine_torque:
+    kind: constant
+    value: 0
+  vehicle_speed:
+    kind: constant
+    value: 0
+  wheel_speed:
+    kind: follow
+    source: vehicle_speed
+  coolant_temp:
+    kind: constant
+    value: 25
+  oil_pressure:
+    kind: constant
+    value: 0
+  fuel_rate:
+    kind: constant
+    value: 0
+  ambient_temp:
+    kind: constant
+    value: 27
+  intake_manifold_pressure:
+    kind: constant
+    value: 6
+  exhaust_temp:
+    kind: constant
+    value: 30
+  battery_potential:
+    kind: ramp
+    start: 21.5
+    end: 19.0
+    duration_s: 60
+  air_pressure:
+    kind: constant
+    value: 420
+timeline:
+- at_s: 20
+  injection:
+    type: add_dtc
+    ecu: body
+    dtc:
+      spn: 168
+      fmi: 1
+      oc: 1
+- at_s: 40
+  injection:
+    type: low_supply_voltage
+    volts: 17.0
+objectives:
+- en: Check the battery voltage with the Connector Test screen.
+  fr: Contrôler la tension batterie avec l'écran Test du connecteur.
+- en: Explain why some ECUs disappear from the list.
+  fr: Expliquer pourquoi certains calculateurs disparaissent de la liste.
+expected_findings:
+- en: Battery potential below the 24 V range; SPN 168 FMI 1 on the body controller.
+  fr: Tension batterie sous la plage 24 V ; SPN 168 FMI 1 sur le contrôleur de carrosserie.
+- en: Engine and transmission ECUs stop answering when the voltage is too low (communication items).
+  fr: Les calculateurs moteur et boîte ne répondent plus quand la tension est trop basse (éléments de communication).
+- en: 'Next: measure the batteries with a multimeter, check charge, terminals and main ground before diagnosing
+    ECUs.'
+  fr: 'Ensuite : mesurer les batteries au multimètre, contrôler la charge, les bornes et la masse principale avant
+    de diagnostiquer les calculateurs.'
+hints:
+- en: A low supply can make many unrelated ECUs look faulty.
+  fr: Une alimentation basse peut faire paraître défaillants des calculateurs sans rapport.

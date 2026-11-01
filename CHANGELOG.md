@@ -3,6 +3,37 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.6.0] — Stage 05 simulator scenarios and training — awaiting owner review
+
+### Decisions (owner, 2026-11-01)
+- D6: scenario files are YAML (safe loader) validated by Pydantic.
+- Signal scaling: a small hand-written encoding table (12 signals), each row with a source and marked "requires
+  verification against a licensed J1939DA"; stage 06 will decode with the same table.
+
+### Added
+- Training simulator: `ScenarioEngine` (deterministic: same scenario + seed + time steps → same frames) and
+  `ScenarioRunner` (play / pause / speed ×0.5–×10), running only on the simulator's private bus.
+- Signal models (constant, ramp, sine, random walk, step, follow) and the encoding table for engine speed, torque,
+  vehicle speed, coolant temperature, oil pressure, fuel rate, ambient temperature, boost pressure, exhaust
+  temperature, battery potential, wheel speed and air pressure.
+- New simulated ECUs: body controller 0x21 (J1939 preferred address) and an air-production ECU at 0x30
+  (simulator choice, marked "requires OEM verification").
+- Fault injection, scripted or at runtime: add DTC, make previously active, increment OC, value out of range, open
+  circuit, short to ground, short to battery (with DTC; moved to DM2 when the condition ends), low supply voltage
+  (ECUs drop off below their minimum), ECU communication failure, stale PGN, bus errors, bus-off, intermittent.
+- Six starter scenarios in `app/simulation/scenarios/`: healthy truck; boost sensor SPN 102 FMI 3; low battery /
+  no start; EBS wheel-speed open circuit on a 500 kbit/s Type 2 socket; slow air-pressure build-up; ECU
+  communication loss. Each has objectives, expected findings and hints in EN/FR; scenarios can begin with a
+  connection condition (bitrate, ignition, wiring, voltage) that the trainee must find.
+- Learning mode tab: pick a scenario, start it, connect with the normal wizard, diagnose, reveal hints, answer
+  "what did you find / what would you test next", compare with the expected findings; attempts stored locally.
+- Simulator control panel (only while the simulator runs a scenario): play/pause, speed, inject and remove faults.
+- Big SIMULATION / TRAINING banner whenever the simulator is connected.
+- Database migration `0006`: `training_attempts`; scan snapshots gain `is_training` (set for simulator scans).
+- Safety: a scenario cannot start while a real adapter is connected (refused and audited), and the runner is only
+  ever handed to the simulator interface. All training actions and injections are audited.
+- Tests: 315 in total.
+
 ## [0.5.0] — Stage 04 fault-code engine — validated 2026-11-01
 
 ### Decisions (owner, 2026-10-30)

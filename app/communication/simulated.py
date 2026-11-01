@@ -13,6 +13,7 @@ from __future__ import annotations
 import threading
 import time
 import uuid
+from typing import TYPE_CHECKING
 
 import can
 
@@ -28,6 +29,8 @@ from app.communication.interface import (
     InterfaceError,
     InterfaceLostError,
 )
+if TYPE_CHECKING:
+    from app.simulation.runner import ScenarioRunner
 from app.simulation.vehicle import (
     SIMULATION_BUS_INTERFACE,
     SIMULATION_CHANNEL_PREFIX,
@@ -50,6 +53,7 @@ class SimulatedInterface(HardwareInterface):
             vehicle_bitrate=self.vehicle_config.bitrate, ignition_on=self.vehicle_config.ignition_on
         )
         self._voltage = VoltageSource(self.connection)
+        self.scenario: ScenarioRunner | None = None  # stage 05 training scenario (CAN1 only)
         self._opened_at = 0.0
         self._state_override: BusState | None = None
         self.vehicle: SimulatedVehicle | None = None
@@ -88,7 +92,8 @@ class SimulatedInterface(HardwareInterface):
             private_channel = f"{SIMULATION_CHANNEL_PREFIX}{uuid.uuid4().hex}"
             self._bus = can.Bus(interface=SIMULATION_BUS_INTERFACE, channel=private_channel, receive_own_messages=False)
             config = self.connection.vehicle_config(self.vehicle_config, channel)
-            self.vehicle = SimulatedVehicle(private_channel, config, bitrate)
+            runner = self.scenario if channel == DEFAULT_CHANNEL else None
+            self.vehicle = SimulatedVehicle(private_channel, config, bitrate, runner)
             self._lost = False
             self._opened_at = time.monotonic()
             self._state_override = None
@@ -136,6 +141,9 @@ class SimulatedInterface(HardwareInterface):
         )
 
     def bus_state(self) -> BusState:
+        if self.scenario is not None and self.vehicle is not None and self.scenario.bus_off:
+            self._counters = ErrorCounters(256, 128)
+            return BusState.BUS_OFF
         if self._state_override is not None or self.vehicle is None:
             return self._state_override or self._state
         state, self._counters = bus_state_after(
@@ -147,6 +155,9 @@ class SimulatedInterface(HardwareInterface):
         return self._counters
 
     def read_voltage(self) -> float | None:
+        if self.scenario is not None:
+            value = self.scenario.battery_voltage()
+            return None if value is None else round(value, 2)
         return self._voltage.read()
 
     def electrical_fault(self) -> bool:
@@ -158,6 +169,10 @@ class SimulatedInterface(HardwareInterface):
         """Change the simulated truck connection; bitrate, wiring and channel changes apply at the next connect."""
         self.connection = connection
         self._voltage = VoltageSource(connection)
+
+    def set_scenario(self, runner: ScenarioRunner | None) -> None:
+        """Attach a training scenario; it takes effect at the next connect (private simulator bus only)."""
+        self.scenario = runner
 
     def set_bus_state(self, state: BusState, counters: ErrorCounters | None = None) -> None:
         self._state = state

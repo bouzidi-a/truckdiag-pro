@@ -4,7 +4,10 @@ Branch: `stage/05-simulator-training` · Depends on: stage 04 · Read first: `CL
 (Learning mode).
 
 ## Open decisions
-- D6 File format — default **YAML** scenario files validated by Pydantic (same choice as profiles).
+- **Resolved 2026-11-01 — D6:** YAML scenario files (safe loader) validated by Pydantic.
+- **Resolved 2026-11-01 — signal scaling:** a small hand-written encoding table (about 12 signals), every row with a
+  source and marked "requires verification against a licensed J1939DA"; stage 06 decodes with the same table and
+  a licensed import can replace it later.
 
 ## Goal
 Make the simulator a realistic training truck: more ECUs, changing sensor values, injected faults and

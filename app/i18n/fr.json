@@ -429,7 +429,7 @@
   "sim.fault.none": "Aucun",
   "sim.fault.error_frames": "Trames d'erreur",
   "sim.fault.bus_off": "Erreurs, puis bus-off",
-  "sim.can2": "Le camion a un second bus CAN (CAN2)",
+  "sim.can2": "Second bus CAN (CAN2)",
   "sim.electrical_fault": "Défaut électrique de l'interface",
   "sim.note": "Simulation uniquement. La tension et le défaut électrique changent tout de suite ; le reste s'applique à la prochaine connexion.",
   "connector_test.status_box": "Liaison physique",
@@ -517,5 +517,10 @@
   "pin_function.j1708_positive": "J1708 positif",
   "pin_function.j1708_negative": "J1708 négatif",
   "cable.default.verify_documentation": "Vérifiez la documentation du câble et de l’interface avant utilisation.",
-  "connection.statistics.tx_rx": "Émission {tx} / Réception {rx}"
+  "connection.statistics.tx_rx": "Émission {tx} / Réception {rx}",
+  "nav.subtitle": "Diagnostic J1939 · {version}",
+  "nav.group.diagnose": "Diagnostic",
+  "nav.group.assistants": "Assistants",
+  "nav.group.workshop": "Atelier",
+  "tab.settings.description": "Langue, thème, délai de valeur périmée et dossier de données."
 }

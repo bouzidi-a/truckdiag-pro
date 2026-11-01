@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.core.config import AppSettings, Theme
+from app.gui.design.glass import GlassCard
 from app.i18n import tr, translator
 
 # Called with the changed fields; returns True when the change was accepted and saved.
@@ -79,9 +80,21 @@ class SettingsTab(QWidget):
         self._form.addRow(self.stale_help)
         self._form.addRow(self.data_folder_label, folder_row)
 
+        self._form.setHorizontalSpacing(24)
+        self._form.setVerticalSpacing(12)
+        self.stale_help.setObjectName("secondary")
+        self.saved_note.setObjectName("secondary")
+        # The page header already shows the screen title; the form sits on one glass card.
+        self.title.hide()
+        self.card = GlassCard()
+        self.card.setMaximumWidth(860)
+        card_layout = QVBoxLayout(self.card)
+        card_layout.setContentsMargins(24, 22, 24, 22)
+        card_layout.addLayout(self._form)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.title)
-        layout.addLayout(self._form)
+        layout.addWidget(self.card)
         layout.addWidget(self.saved_note)
         layout.addStretch(1)
 

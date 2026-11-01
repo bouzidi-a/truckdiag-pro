@@ -35,7 +35,7 @@ def test_network_panel_shows_ecus_and_dtcs(qtbot, context):
         assert _cells(panel.dtc_table, 7) == ["", "", "", "Legacy format — requires verification"]
 
         window.apply_settings_change({"language": "fr"})
-        assert panel.title() == "Réseau J1939"
+        assert tab.right_tabs.tabText(0) == "Bus && calculateurs"
         assert _cells(panel.dtc_table, 1) == ["Actif (DM1)"] * 4
         assert _cells(panel.dtc_table, 7)[3] == "Ancien format — à vérifier"
         assert panel.dtc_table.horizontalHeaderItem(6).text() == "Voyants"

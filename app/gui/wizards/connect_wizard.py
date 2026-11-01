@@ -131,6 +131,8 @@ class ConnectWizard(QWizard):
         for page in (self.connector_page, self.interface_page, self.cable_page, self.channel_page, self.bitrate_page,
                      self.checklist_page, self.tests_page, self.save_page):
             self.addPage(page)
+        for button in (QWizard.WizardButton.NextButton, QWizard.WizardButton.FinishButton):
+            self.button(button).setProperty("primary", True)  # Liquid Glass accent button
         self.setButtonText(QWizard.WizardButton.NextButton, tr("wizard.next"))
         self.setButtonText(QWizard.WizardButton.BackButton, tr("wizard.back"))
         self.setButtonText(QWizard.WizardButton.FinishButton, tr("wizard.finish"))

@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.5.0] — Stage 04 fault-code engine — awaiting owner review
+## [0.5.0] — Stage 04 fault-code engine — validated 2026-11-01
 
 ### Decisions (owner, 2026-10-30)
 - D9: real interfaces stay **listen-only**. Clearing previously active faults (DM3) exists only on the simulator,

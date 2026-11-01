@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [Unreleased] — UI trial: Liquid Glass style on top of stage 03 — awaiting owner review
+## [Unreleased] — UI: Liquid Glass style on top of stage 03 — validated 2026-11-01
 
 ### Added
 - Liquid Glass look (branch `ui/liquid-glass-trial`, merged here on top of the validated stage 03): design tokens

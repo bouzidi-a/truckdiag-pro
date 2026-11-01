@@ -4,11 +4,12 @@ Branch: `stage/04-fault-code-engine` · Depends on: stage 02 · Read first: `CLA
 rule), §11, §17.
 
 ## Open decisions
-- D10 J1939 data source — default **small hand-written SPN set with source fields + importer** for a licensed
-  J1939DA (CSV/XLSX export) or DBC file. No copyrighted SAE tables in the repository.
-- D9 Write policy — DM3 (and DM11 "clear active", default **not exposed in v1 UI**; owner to decide) need
-  individual confirmation.
-- D16 Legacy CM handling.
+- **Resolved 2026-10-30 — D10:** use a small hand-written SPN set with source fields plus an importer for a
+  licensed J1939DA CSV/XLSX export or DBC file. No copyrighted SAE tables in the repository; imports stay local.
+- **Resolved 2026-10-30 — D9:** real interfaces remain listen-only. Build and test the complete DM3 safety
+  workflow against the isolated simulator only. DM11 is excluded from v1.
+- **Resolved 2026-10-25 — D16:** decode the version-4 layout and flag CM = 1 as legacy format requiring
+  verification.
 
 ## Goal
 Every DTC read in stage 02 becomes an understandable, honest fault record: what the ECU reported, what it
@@ -47,13 +48,13 @@ DM3 is possible only through the full write safety path.
   Filter/sort; copy to clipboard.
 - **Scan snapshot**: "Save scan" stores the full DM1/DM2 result set + ECU list as an immutable snapshot
   (`scan_snapshots`). Stage 08 builds the session workflow on top of it.
-- **DM3 (clear previously active DTCs)** through the write path:
+- **DM3 (clear previously active DTCs)** through a simulator-only safety path; no real-interface transmit API
+  is added and the production transmit guard remains listen-only:
   1. Button disabled unless: a scan snapshot of this connection is saved, connection is real or simulated and
-     stable, battery voltage known and above threshold (from SPN 168 if received; otherwise user must confirm
-     a measured value), transmit level can be armed.
+     stable and the simulated interface voltage is known and above threshold.
   2. Warning dialog (EN/FR) naming target ECU(s) and consequences; user types a confirmation word.
-  3. Guard issues a single-use write token; request PGN 65228 sent to the chosen ECU (or global, separate
-     extra confirmation); result re-read via DM2; everything audited with before/after snapshots.
+  3. The safety service issues a single-use simulator token; the isolated simulated ECU clears its DM2 list;
+     the result is captured in an after snapshot and everything is audited. Real and global clears are refused.
 - Simulated ECUs support DM3 (clear their DM2 list) so the full path is testable.
 
 ## Scope out

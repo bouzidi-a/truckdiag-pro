@@ -93,6 +93,13 @@ class SimulatedVehicle:
     def set_ignition(self, on: bool) -> None:
         self.config.ignition_on = on
 
+    def clear_dm2(self, source_address: int) -> tuple[tuple[object, ...], tuple[object, ...]]:
+        """Simulator-only training action for one selected ECU; never touches a real CAN bus."""
+        for ecu in self.ecus:
+            if ecu.source_address == source_address:
+                return ecu.clear_dm2(time.monotonic())
+        raise KeyError(source_address)
+
     def _send(self, message: can.Message) -> None:
         try:
             self._bus.send(message)

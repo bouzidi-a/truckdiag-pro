@@ -99,6 +99,19 @@ def tr(key: str, **kwargs: Any) -> str:
     return translator().tr(key, **kwargs)
 
 
+def tr_lang(language: str, key: str, **kwargs: Any) -> str:
+    """Translation in a given language (services that build texts for a chosen language, e.g. fault records)."""
+    t = translator()
+    if language not in t.languages:
+        raise ValueError(f"Unsupported language: {language!r}")
+    previous = t.language
+    t.language = language
+    try:
+        return t.tr(key, **kwargs)
+    finally:
+        t.language = previous
+
+
 def tr_or(key: str, fallback: str, **kwargs: Any) -> str:
     """Translation of ``key`` if it exists, else ``fallback`` (e.g. a name typed by the user)."""
     return translator().tr(key, **kwargs) if translator().has(key) else fallback

@@ -10,6 +10,8 @@ from app.services.audit import AuditService
 from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
 from app.services.db import Database
+from app.services.knowledge_base import KnowledgeBase
+from app.services.scan_snapshots import ScanSnapshotService
 
 
 @dataclass
@@ -22,3 +24,5 @@ class AppContext:
     connection: ConnectionManager
     catalog: ConnectorCatalog
     profiles: ConnectionProfiles
+    knowledge: KnowledgeBase  # stage 04: SPN/FMI definitions and guidance
+    snapshots: ScanSnapshotService  # stage 04: immutable scan snapshots

@@ -31,6 +31,7 @@ from app.core.logging_setup import set_level
 from app.gui.design.glass import GlassBackdrop, Sidebar
 from app.gui.design.motion import fade_in
 from app.gui.pages.connection_page import ConnectionPage
+from app.gui.tabs.fault_codes_tab import FaultCodesTab
 from app.gui.tabs.placeholder_tab import PlaceholderTab
 from app.gui.tabs.settings_tab import SettingsTab
 from app.gui.theme import apply_theme
@@ -89,6 +90,10 @@ class MainWindow(QMainWindow):
                     context.profiles,
                     self.update_connection_status,
                     lambda: self.context.settings.voltage_thresholds,
+                )
+            elif key == "fault_codes":
+                widget = FaultCodesTab(
+                    context.connection, context.knowledge, context.snapshots, lambda: self.context.settings
                 )
             else:
                 widget = PlaceholderTab(key, stage or "")

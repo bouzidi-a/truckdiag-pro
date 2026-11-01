@@ -1,0 +1,189 @@
+seed_version: 1
+definitions:
+  - &base {spn: 84, name_en: "Wheel-based vehicle speed", name_fr: "Vitesse véhicule basée sur les roues", unit: "km/h", system: "vehicle", source: "TruckDiag Pro hand-written starter label based on the owner's requested live parameters; confirm with licensed J1939DA.", source_reference: "docs/00-original-spec.md §3", verification_status: "requires_oem_verification", licence_note: "No SAE table copied; label must be checked against a licensed current reference."}
+  - <<: *base
+    spn: 91
+    name_en: "Accelerator pedal position"
+    name_fr: "Position de la pédale d'accélérateur"
+    unit: "%"
+  - <<: *base
+    spn: 94
+    name_en: "Fuel delivery pressure"
+    name_fr: "Pression d'alimentation en carburant"
+    unit: "kPa"
+    system: "engine"
+  - <<: *base
+    spn: 100
+    name_en: "Engine oil pressure"
+    name_fr: "Pression d'huile moteur"
+    unit: "kPa"
+    system: "engine"
+  - <<: *base
+    spn: 102
+    name_en: "Engine intake manifold pressure"
+    name_fr: "Pression du collecteur d'admission moteur"
+    unit: "kPa"
+    system: "engine"
+    source_reference: "docs/00-original-spec.md §4"
+  - <<: *base
+    spn: 105
+    name_en: "Intake manifold air temperature"
+    name_fr: "Température d'air du collecteur d'admission"
+    unit: "°C"
+    system: "engine"
+  - <<: *base
+    spn: 108
+    name_en: "Barometric pressure"
+    name_fr: "Pression barométrique"
+    unit: "kPa"
+    system: "engine"
+  - <<: *base
+    spn: 110
+    name_en: "Engine coolant temperature"
+    name_fr: "Température du liquide de refroidissement moteur"
+    unit: "°C"
+    system: "engine"
+  - <<: *base
+    spn: 157
+    name_en: "Fuel rail pressure"
+    name_fr: "Pression de rampe de carburant"
+    unit: "MPa"
+    system: "engine"
+  - <<: *base
+    spn: 168
+    name_en: "Battery potential"
+    name_fr: "Tension batterie"
+    unit: "V"
+    system: "electrical"
+  - <<: *base
+    spn: 171
+    name_en: "Ambient air temperature"
+    name_fr: "Température de l'air ambiant"
+    unit: "°C"
+    system: "body"
+  - <<: *base
+    spn: 173
+    name_en: "Exhaust gas temperature"
+    name_fr: "Température des gaz d'échappement"
+    unit: "°C"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 190
+    name_en: "Engine speed"
+    name_fr: "Régime moteur"
+    unit: "rpm"
+    system: "engine"
+  - <<: *base
+    spn: 513
+    name_en: "Actual engine torque"
+    name_fr: "Couple moteur réel"
+    unit: "%"
+    system: "engine"
+  - <<: *base
+    spn: 521
+    name_en: "Brake pedal position"
+    name_fr: "Position de la pédale de frein"
+    unit: "%"
+    system: "brakes"
+  - <<: *base
+    spn: 523
+    name_en: "Transmission selected gear"
+    name_fr: "Rapport de boîte sélectionné"
+    unit: null
+    system: "transmission"
+  - <<: *base
+    spn: 524
+    name_en: "Transmission current gear"
+    name_fr: "Rapport de boîte engagé"
+    unit: null
+    system: "transmission"
+  - <<: *base
+    spn: 651
+    name_en: "Engine injector cylinder 1"
+    name_fr: "Injecteur moteur cylindre 1"
+    unit: null
+    system: "engine"
+  - <<: *base
+    spn: 639
+    name_en: "J1939 network"
+    name_fr: "Réseau J1939"
+    unit: null
+    system: "electrical"
+  - <<: *base
+    spn: 723
+    name_en: "Engine crankshaft speed"
+    name_fr: "Vitesse du vilebrequin moteur"
+    unit: "rpm"
+    system: "engine"
+  - <<: *base
+    spn: 729
+    name_en: "Engine intake valve actuation system"
+    name_fr: "Système d'actionnement de soupape d'admission moteur"
+    unit: null
+    system: "engine"
+  - <<: *base
+    spn: 2791
+    name_en: "EGR valve position"
+    name_fr: "Position de la vanne EGR"
+    unit: "%"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 3031
+    name_en: "DEF tank temperature"
+    name_fr: "Température du réservoir DEF/AdBlue"
+    unit: "°C"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 3216
+    name_en: "Upstream NOx measurement"
+    name_fr: "Mesure NOx amont"
+    unit: "ppm"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 3226
+    name_en: "Downstream NOx measurement"
+    name_fr: "Mesure NOx aval"
+    unit: "ppm"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 3251
+    name_en: "DPF differential pressure"
+    name_fr: "Pression différentielle du FAP"
+    unit: "kPa"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 3361
+    name_en: "DEF dosing unit"
+    name_fr: "Unité de dosage DEF/AdBlue"
+    unit: null
+    system: "aftertreatment"
+  - <<: *base
+    spn: 4094
+    name_en: "DPF soot load estimate"
+    name_fr: "Estimation de charge de suie du FAP"
+    unit: "%"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 4364
+    name_en: "SCR conversion efficiency"
+    name_fr: "Efficacité de conversion SCR"
+    unit: "%"
+    system: "aftertreatment"
+  - <<: *base
+    spn: 5246
+    name_en: "Aftertreatment operator inducement"
+    name_fr: "Incitation conducteur liée au post-traitement"
+    unit: null
+    system: "aftertreatment"
+  - <<: *base
+    spn: 177
+    name_en: "Transmission oil temperature"
+    name_fr: "Température d'huile de boîte de vitesses"
+    unit: "°C"
+    system: "transmission"
+  - <<: *base
+    spn: 636
+    name_en: "Engine position sensor"
+    name_fr: "Capteur de position moteur"
+    unit: null
+    system: "engine"

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -83,6 +84,7 @@ class SimulatedEcu:
         self._order = itertools.count()
         self._bam_free_at = 0.0
         self._next_dm1: float | None = None
+        self._lock = threading.RLock()
 
     @property
     def source_address(self) -> int:
@@ -94,13 +96,14 @@ class SimulatedEcu:
         self._next_dm1 = now
 
     def tick(self, now: float) -> None:
-        if self._next_dm1 is not None:
-            while self._next_dm1 <= now:
-                self.queue(PGN_DM1, self.payload(PGN_DM1) or b"", self._next_dm1)
-                self._next_dm1 += self.config.dm1_period_s
-        while self._outbox and self._outbox[0][0] <= now:
-            _due, _order, arbitration_id, data = heapq.heappop(self._outbox)
-            self._send(arbitration_id, data)
+        with self._lock:
+            if self._next_dm1 is not None:
+                while self._next_dm1 <= now:
+                    self.queue(PGN_DM1, self.payload(PGN_DM1) or b"", self._next_dm1)
+                    self._next_dm1 += self.config.dm1_period_s
+            while self._outbox and self._outbox[0][0] <= now:
+                _due, _order, arbitration_id, data = heapq.heappop(self._outbox)
+                self._send(arbitration_id, data)
 
     def handle(self, message: J1939Message, now: float) -> None:
         """Answer a Request (PGN 59904) addressed to this ECU or to everyone."""
@@ -114,22 +117,32 @@ class SimulatedEcu:
             self.queue(pgn, payload, now)
 
     def payload(self, pgn: int) -> bytes | None:
-        config = self.config
-        if pgn == PGN_ADDRESS_CLAIMED:
-            return config.name.to_bytes()
-        if pgn == PGN_DM1:
-            return _dm_payload(config.dm1_lamps, config.dm1)
-        if pgn == PGN_DM2:
-            return _dm_payload(config.dm2_lamps, config.dm2)
-        if pgn == PGN_COMPONENT_ID and config.component_id:
-            return config.component_id.encode("ascii")
-        if pgn == PGN_SOFTWARE_ID and config.software_ids:
-            return bytes([len(config.software_ids)]) + "".join(f"{s}*" for s in config.software_ids).encode("ascii")
-        if pgn == PGN_ECU_ID and config.ecu_id:
-            return config.ecu_id.encode("ascii")
-        if pgn == PGN_VEHICLE_ID and config.vin:
-            return f"{config.vin}*".encode("ascii")
-        return None
+        with self._lock:
+            config = self.config
+            if pgn == PGN_ADDRESS_CLAIMED:
+                return config.name.to_bytes()
+            if pgn == PGN_DM1:
+                return _dm_payload(config.dm1_lamps, config.dm1)
+            if pgn == PGN_DM2:
+                return _dm_payload(config.dm2_lamps, config.dm2)
+            if pgn == PGN_COMPONENT_ID and config.component_id:
+                return config.component_id.encode("ascii")
+            if pgn == PGN_SOFTWARE_ID and config.software_ids:
+                return bytes([len(config.software_ids)]) + "".join(f"{s}*" for s in config.software_ids).encode("ascii")
+            if pgn == PGN_ECU_ID and config.ecu_id:
+                return config.ecu_id.encode("ascii")
+            if pgn == PGN_VEHICLE_ID and config.vin:
+                return f"{config.vin}*".encode("ascii")
+            return None
+
+    def clear_dm2(self, now: float) -> tuple[tuple[SimulatedDtc, ...], tuple[SimulatedDtc, ...]]:
+        """Clear this simulated ECU's previous faults and publish the new DM2 state."""
+        with self._lock:
+            before = tuple(self.config.dm2)
+            self.config.dm2.clear()
+            after = tuple(self.config.dm2)
+            self.queue(PGN_DM2, _dm_payload(self.config.dm2_lamps, self.config.dm2), now)
+            return before, after
 
     def queue(self, pgn: int, data: bytes, now: float) -> None:
         """Schedule ``data``: one frame if it fits in 8 bytes, otherwise a BAM transfer (one at a time)."""

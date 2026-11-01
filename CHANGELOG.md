@@ -3,7 +3,40 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [Unreleased] — UI: Liquid Glass style on top of stage 03 — validated 2026-11-01
+## [0.5.0] — Stage 04 fault-code engine — awaiting owner review
+
+### Decisions (owner, 2026-10-30)
+- D9: real interfaces stay **listen-only**. Clearing previously active faults (DM3) exists only on the simulator,
+  behind the full safety path. DM11 ("clear active faults") is not in v1.
+- D10: small hand-written SPN set with a source on every row, plus an importer for a licensed J1939DA CSV/XLSX
+  export or a DBC file; imported data stays in the local database, never in the repository.
+
+### Added
+- Knowledge base (migration `0005`): FMI 0–31, 32 starter SPNs and 6 guidance rows (SPN 102/3 from the spec
+  example, plus the simulator's codes 110/0, 100/1, 177/0, 523/9, 636/2), all hand-written, each with a source and
+  marked "requires OEM verification". Seed loading is versioned and never overwrites verified or user rows.
+- Importer for J1939DA CSV/XLSX and DBC files with dry-run preview and conflict handling (no screen yet).
+- Fault engine: each DTC becomes a record with the reported facts, general meaning, severity, system, checks,
+  tools, safety warnings, related SPNs, references, source and verification status; unknown SPNs fall back to the
+  generic FMI meaning; legacy CM = 1 codes are flagged. ECUs that stop sending are listed under "communication";
+  rule-based hints (e.g. update-rate codes → check the shared CAN wiring first) are labelled app suggestions.
+- Wording rules: one place for fault texts, banned phrases ("is defective", "replace the", "est défectueux" …)
+  checked by tests on all seed data and templates.
+- Fault codes tab (EN/FR): active / previously active / communication / app suggestions, most serious first,
+  filter, copy to clipboard, detail panel, notes per fault.
+- Immutable scan snapshots ("Save scan"): canonical JSON with a SHA-256 fingerprint per connection; rows cannot
+  be changed or deleted.
+- Simulator-only DM3: needs a saved scan of this connection, a stable bus, a safe battery voltage, a chosen ECU
+  and the typed confirmation word; single-use token; before/after codes and an after scan in the audit log.
+  Real and global clears are refused. Simulated ECUs can clear their DM2 list.
+- Tests: 295 in total; 100 % line coverage of `dm3_clear.py`, `wording.py`, the transmit guard, cable validation
+  and connection safety.
+
+### Notes
+- Listen-only means DM2 (previously active codes) only appears if an ECU broadcasts it; the simulator does not,
+  so that group is normally empty and the DM3 dialog says the codes are "not known".
+
+## UI update — Liquid Glass style on top of stage 03 — validated 2026-11-01
 
 ### Added
 - Liquid Glass look (branch `ui/liquid-glass-trial`, merged here on top of the validated stage 03): design tokens

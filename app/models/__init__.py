@@ -7,6 +7,8 @@ from app.models.can_log import CanLog
 from app.models.connection import AdapterCableRow, ConnectionProfile, ConnectionTest, DiagnosticConnectorRow
 from app.models.dtc_reading import DtcReading
 from app.models.ecu import Ecu
+from app.models.knowledge import FmiDefinition, FaultGuidance, SpnDefinition, UserNote
+from app.models.scan_snapshot import ScanSnapshot, ScanSnapshotImmutableError
 
 __all__ = [
     "AdapterCableRow",
@@ -20,4 +22,10 @@ __all__ = [
     "DiagnosticConnectorRow",
     "DtcReading",
     "Ecu",
+    "FmiDefinition",
+    "FaultGuidance",
+    "ScanSnapshot",
+    "ScanSnapshotImmutableError",
+    "SpnDefinition",
+    "UserNote",
 ]

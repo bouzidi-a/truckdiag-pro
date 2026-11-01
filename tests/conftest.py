@@ -14,6 +14,8 @@ from app.core.context import AppContext  # noqa: E402
 from app.services.audit import AuditService  # noqa: E402
 from app.services.connection import ConnectionManager  # noqa: E402
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog  # noqa: E402
+from app.services.knowledge_base import KnowledgeBase  # noqa: E402
+from app.services.scan_snapshots import ScanSnapshotService  # noqa: E402
 from app.services.db import Database  # noqa: E402
 
 
@@ -45,7 +47,16 @@ def catalog(db: Database, audit: AuditService) -> ConnectorCatalog:
 
 
 @pytest.fixture
-def context(data_dir: Path, db: Database, audit: AuditService, catalog: ConnectorCatalog) -> AppContext:
+def knowledge(db: Database) -> KnowledgeBase:
+    knowledge = KnowledgeBase(db)
+    knowledge.load_seed()
+    return knowledge
+
+
+@pytest.fixture
+def context(
+    data_dir: Path, db: Database, audit: AuditService, catalog: ConnectorCatalog, knowledge: KnowledgeBase
+) -> AppContext:
     return AppContext(
         data_dir=data_dir,
         settings_path=paths.settings_path(data_dir),
@@ -55,6 +66,8 @@ def context(data_dir: Path, db: Database, audit: AuditService, catalog: Connecto
         connection=ConnectionManager(audit, db, data_dir),
         catalog=catalog,
         profiles=ConnectionProfiles(db, audit),
+        knowledge=knowledge,
+        snapshots=ScanSnapshotService(db, audit),
     )
 
 

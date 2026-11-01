@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -71,6 +72,7 @@ class ConnectionSetup:
 
 @dataclass(frozen=True)
 class ConnectionInfo:
+    connection_id: str
     interface_key: str
     interface_name: str
     bitrate: int
@@ -218,6 +220,7 @@ class ConnectionManager:
             self.setup, self.cable_report = setup, report
             self.listener = CanFrameListener(interface, on_event=self._on_listener_event, **self._listener_options)
             self.info = ConnectionInfo(
+                connection_id=str(uuid.uuid4()),
                 interface_key=interface_key,
                 interface_name=interface.name,
                 bitrate=bitrate,
@@ -230,6 +233,7 @@ class ConnectionManager:
                 "connected",
                 {
                     "interface": interface_key,
+                    "connection_id": self.info.connection_id,
                     "interface_name": interface.name,
                     "bitrate": bitrate,
                     "channel": channel,
@@ -265,6 +269,7 @@ class ConnectionManager:
                 "disconnected",
                 {
                     "interface": self.info.interface_key,
+                    "connection_id": self.info.connection_id,
                     "frames": stats.total_frames,
                     "error_frames": stats.error_frames,
                 },

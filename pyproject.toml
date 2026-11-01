@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "truckdiag-pro"
-version = "0.4.0"
+version = "0.5.0"
 description = "Offline-first, diagnostics-only J1939 truck diagnostic application"
 readme = "README.md"
 requires-python = ">=3.12"

@@ -1,0 +1,150 @@
+seed_version: 1
+guidance:
+  - spn: 102
+    fmi: 3
+    profile: ""
+    severity: warning
+    affected_system: engine
+    diagnostic_categories: [sensor, wiring, mechanical]
+    checks_en:
+      - "Inspect the connector for corrosion or bent pins."
+      - "Measure the 5 V reference, sensor ground and signal circuit."
+      - "Check whether the signal wire is shorted to a supply."
+      - "Compare the reported pressure with a mechanical boost gauge."
+      - "Inspect charge-air hoses and turbo actuator operation."
+    checks_fr:
+      - "Contrôler le connecteur : corrosion et broches tordues."
+      - "Mesurer la référence 5 V, la masse capteur et le circuit de signal."
+      - "Vérifier si le fil de signal est en court-circuit avec une alimentation."
+      - "Comparer la pression signalée avec un manomètre mécanique de suralimentation."
+      - "Contrôler les durites d'air de suralimentation et le fonctionnement de l'actionneur du turbo."
+    tools_en: ["digital multimeter", "mechanical boost gauge", "applicable wiring diagram"]
+    tools_fr: ["multimètre numérique", "manomètre mécanique de suralimentation", "schéma électrique applicable"]
+    warnings_en: ["Do not condemn the sensor before completing electrical and mechanical verification."]
+    warnings_fr: ["Ne pas condamner le capteur avant d'avoir terminé les contrôles électriques et mécaniques."]
+    related_spns: [105, 108]
+    wiring_diagram_reference: null
+    service_manual_reference: null
+    source: "TruckDiag Pro owner specification, docs/00-original-spec.md §4; hand-written workshop guidance."
+    verification_status: requires_oem_verification
+  - spn: 110
+    fmi: 0
+    profile: ""
+    severity: critical
+    affected_system: engine
+    diagnostic_categories: [sensor, wiring, mechanical]
+    checks_en:
+      - "Let the engine cool before opening the cooling system; check the coolant level."
+      - "Compare the reported coolant temperature with an independent thermometer or infrared reading."
+      - "Inspect the radiator, fan drive and hoses for blockage, leaks or damage."
+      - "Check the temperature sensor connector and circuit against the wiring diagram."
+    checks_fr:
+      - "Laisser refroidir le moteur avant d'ouvrir le circuit de refroidissement ; contrôler le niveau de liquide."
+      - "Comparer la température signalée avec un thermomètre indépendant ou une mesure infrarouge."
+      - "Contrôler radiateur, entraînement de ventilateur et durites : obstruction, fuite ou dommage."
+      - "Contrôler le connecteur et le circuit du capteur de température selon le schéma électrique."
+    tools_en: ["infrared thermometer", "digital multimeter", "applicable wiring diagram"]
+    tools_fr: ["thermomètre infrarouge", "multimètre numérique", "schéma électrique applicable"]
+    warnings_en: ["Hot coolant under pressure can cause burns: never open a hot cooling system."]
+    warnings_fr: ["Le liquide chaud sous pression peut brûler : ne jamais ouvrir un circuit de refroidissement chaud."]
+    related_spns: [111, 175]
+    wiring_diagram_reference: null
+    service_manual_reference: null
+    source: "TruckDiag Pro hand-written general workshop guidance (stage 04 starter set); not OEM data."
+    verification_status: requires_oem_verification
+  - spn: 100
+    fmi: 1
+    profile: ""
+    severity: safety-critical
+    affected_system: engine
+    diagnostic_categories: [sensor, wiring, mechanical]
+    checks_en:
+      - "If the engine is running, consider stopping it until oil pressure is confirmed."
+      - "Check the engine oil level and condition."
+      - "Measure oil pressure with a mechanical gauge and compare with the reported value."
+      - "Check the oil pressure sensor connector, supply, ground and signal circuit."
+    checks_fr:
+      - "Si le moteur tourne, envisager de l'arrêter jusqu'à confirmation de la pression d'huile."
+      - "Contrôler le niveau et l'état de l'huile moteur."
+      - "Mesurer la pression d'huile avec un manomètre mécanique et la comparer à la valeur signalée."
+      - "Contrôler le connecteur, l'alimentation, la masse et le signal du capteur de pression d'huile."
+    tools_en: ["mechanical oil pressure gauge", "digital multimeter", "applicable wiring diagram"]
+    tools_fr: ["manomètre de pression d'huile mécanique", "multimètre numérique", "schéma électrique applicable"]
+    warnings_en: ["Running an engine with low oil pressure can cause serious engine damage."]
+    warnings_fr: ["Faire tourner un moteur avec une pression d'huile basse peut causer de graves dommages au moteur."]
+    related_spns: [98, 175]
+    wiring_diagram_reference: null
+    service_manual_reference: null
+    source: "TruckDiag Pro hand-written general workshop guidance (stage 04 starter set); not OEM data."
+    verification_status: requires_oem_verification
+  - spn: 177
+    fmi: 0
+    profile: ""
+    severity: warning
+    affected_system: transmission
+    diagnostic_categories: [sensor, wiring, mechanical]
+    checks_en:
+      - "Check the transmission oil level and condition as the manufacturer describes."
+      - "Check the oil cooler and its lines for blockage or leaks."
+      - "Ask about the recent load, slope and driving conditions."
+      - "Check the temperature sensor connector and circuit against the wiring diagram."
+    checks_fr:
+      - "Contrôler le niveau et l'état de l'huile de boîte selon la méthode du constructeur."
+      - "Contrôler le refroidisseur d'huile et ses conduites : obstruction ou fuite."
+      - "Se renseigner sur la charge, les pentes et les conditions de conduite récentes."
+      - "Contrôler le connecteur et le circuit du capteur de température selon le schéma électrique."
+    tools_en: ["infrared thermometer", "digital multimeter", "applicable wiring diagram"]
+    tools_fr: ["thermomètre infrarouge", "multimètre numérique", "schéma électrique applicable"]
+    warnings_en: ["Hot transmission oil can cause burns."]
+    warnings_fr: ["L'huile de boîte chaude peut brûler."]
+    related_spns: []
+    wiring_diagram_reference: null
+    service_manual_reference: null
+    source: "TruckDiag Pro hand-written general workshop guidance (stage 04 starter set); not OEM data."
+    verification_status: requires_oem_verification
+  - spn: 523
+    fmi: 9
+    profile: ""
+    severity: warning
+    affected_system: transmission
+    diagnostic_categories: [communication, wiring]
+    checks_en:
+      - "Check whether other ECUs also report communication or update-rate codes."
+      - "Inspect the CAN wiring and connectors between the transmission and the other ECUs."
+      - "Check the supply and ground of the transmission ECU."
+    checks_fr:
+      - "Vérifier si d'autres calculateurs signalent aussi des codes de communication ou de taux de mise à jour."
+      - "Contrôler le câblage CAN et les connecteurs entre la boîte de vitesses et les autres calculateurs."
+      - "Contrôler l'alimentation et la masse du calculateur de boîte."
+    tools_en: ["digital multimeter", "applicable wiring diagram"]
+    tools_fr: ["multimètre numérique", "schéma électrique applicable"]
+    warnings_en: []
+    warnings_fr: []
+    related_spns: []
+    wiring_diagram_reference: null
+    service_manual_reference: null
+    source: "TruckDiag Pro hand-written general workshop guidance (stage 04 starter set); not OEM data."
+    verification_status: requires_oem_verification
+  - spn: 636
+    fmi: 2
+    profile: ""
+    severity: warning
+    affected_system: engine
+    diagnostic_categories: [sensor, wiring, mechanical]
+    checks_en:
+      - "Inspect the sensor connector and wiring for chafing, corrosion or loose pins."
+      - "Check the sensor mounting and air gap as the manufacturer describes."
+      - "Check the sensor signal with a suitable meter or oscilloscope against the wiring diagram."
+    checks_fr:
+      - "Contrôler le connecteur et le faisceau du capteur : frottement, corrosion ou broches desserrées."
+      - "Contrôler la fixation et l'entrefer du capteur selon la méthode du constructeur."
+      - "Contrôler le signal du capteur avec un appareil adapté ou un oscilloscope selon le schéma électrique."
+    tools_en: ["digital multimeter", "oscilloscope", "applicable wiring diagram"]
+    tools_fr: ["multimètre numérique", "oscilloscope", "schéma électrique applicable"]
+    warnings_en: []
+    warnings_fr: []
+    related_spns: [190]
+    wiring_diagram_reference: null
+    service_manual_reference: null
+    source: "TruckDiag Pro hand-written general workshop guidance (stage 04 starter set); not OEM data."
+    verification_status: requires_oem_verification

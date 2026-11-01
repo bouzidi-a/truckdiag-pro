@@ -17,6 +17,8 @@ from app.i18n import set_language
 from app.services.audit import AuditCategory, AuditService
 from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
+from app.services.knowledge_base import KnowledgeBase
+from app.services.scan_snapshots import ScanSnapshotService
 from app.services.db import Database
 
 log = logging.getLogger(__name__)
@@ -37,6 +39,8 @@ def create_context() -> AppContext:
     audit = AuditService(db)
     catalog = ConnectorCatalog(db, audit)
     catalog.load_seed()
+    knowledge = KnowledgeBase(db)
+    knowledge.load_seed()
     return AppContext(
         data_dir=data,
         settings_path=settings_file,
@@ -46,6 +50,8 @@ def create_context() -> AppContext:
         connection=ConnectionManager(audit, db, data),
         catalog=catalog,
         profiles=ConnectionProfiles(db, audit),
+        knowledge=knowledge,
+        snapshots=ScanSnapshotService(db, audit),
     )
 
 

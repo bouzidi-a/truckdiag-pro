@@ -3,8 +3,10 @@
 Branch: `stage/06-live-data` · Depends on: stage 05 · Read first: `CLAUDE.md`, spec §3 (live parameters), §5.
 
 ## Open decisions
-- D4 Graphs — default **PyQtGraph**.
-- D10 SPN data — default hand-written signal definitions with sources + DBC import (cantools).
+- **Resolved 2026-11-03 — D4:** PyQtGraph.
+- **Resolved 2026-10-30 — D10:** hand-written signal definitions with sources + DBC import (cantools); imported
+  data stays local.
+- **Resolved 2026-11-03 — pressure display:** pressures are shown in **bar** (stored and decoded in kPa).
 
 ## Goal
 Show live truck parameters honestly: with units, valid ranges, missing and stale values clearly marked, a

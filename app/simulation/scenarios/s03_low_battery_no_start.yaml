@@ -1,7 +1,7 @@
 # TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
 # Schema: app/simulation/scenario.py. Raise `version` when you change this file.
 scenario_id: s03_low_battery_no_start
-version: 1
+version: 2
 seed: 3
 title:
   en: 3. Low battery — no start
@@ -24,7 +24,7 @@ ecus:
   min_voltage_v: 18.0
   broadcasts:
   - pgn: 61444
-    period_s: 0.05
+    period_s: 0.02
   - pgn: 65262
     period_s: 1.0
   - pgn: 65263
@@ -110,6 +110,13 @@ signals:
   air_pressure:
     kind: constant
     value: 420
+  air_pressure_2:
+    kind: follow
+    source: air_pressure
+    offset: -15
+  fuel_delivery_pressure:
+    kind: constant
+    value: 0
 timeline:
 - at_s: 20
   injection:

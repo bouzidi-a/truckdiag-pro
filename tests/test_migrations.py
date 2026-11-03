@@ -12,7 +12,7 @@ def _tables(db: Database) -> set[str]:
 
 
 def test_upgrade_to_head_creates_tables(db):
-    assert db.current_revision() == db.head_revision() == "0006"
+    assert db.current_revision() == db.head_revision() == "0007"
     assert {
         "app_meta", "audit_logs", "can_logs", "ecus", "dtc_readings", "fmi_definitions",
         "spn_definitions", "fault_guidance", "user_notes", "scan_snapshots",
@@ -26,7 +26,7 @@ def test_downgrade_to_base_and_upgrade_again(db):
     assert db.current_revision() is None
     assert not {"app_meta", "audit_logs", "can_logs", "ecus", "dtc_readings"} & _tables(db)
     db.migrate()
-    assert db.current_revision() == "0006"
+    assert db.current_revision() == "0007"
 
 
 def test_models_match_migrations(db):
@@ -45,7 +45,7 @@ def test_ensure_app_meta_creates_one_row(db):
     first = db.ensure_app_meta()
     second = db.ensure_app_meta()
     assert first.id == second.id
-    assert first.schema_version == "0006"
+    assert first.schema_version == "0007"
     with db.session() as session:
         assert session.query(AppMeta).count() == 1
 
@@ -54,7 +54,7 @@ def test_database_in_path_with_spaces(tmp_path):
     database = Database(tmp_path / "folder with spaces" / paths.DATABASE_FILE)
     try:
         database.migrate()
-        assert database.current_revision() == "0006"
+        assert database.current_revision() == "0007"
     finally:
         database.dispose()
 
@@ -109,3 +109,12 @@ def test_stage_05_migration_round_trip(db):
         ix["name"] for ix in inspect(db.engine).get_indexes("training_attempts")
     }
     assert "is_training" in {c["name"] for c in inspect(db.engine).get_columns("scan_snapshots")}
+
+
+def test_stage_06_migration_round_trip(db):
+    db.downgrade("0006")
+    assert not {"live_parameters", "recordings", "live_samples", "recording_markers"} & _tables(db)
+    db.migrate("0007")
+    assert {"ix_live_samples_recording_id_ts", "ix_live_samples_spn"} <= {
+        ix["name"] for ix in inspect(db.engine).get_indexes("live_samples")
+    }

@@ -3,6 +3,37 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.7.0] — Stage 06 live data — awaiting owner review
+
+### Decisions (owner, 2026-11-03)
+- D4: graphs with PyQtGraph. New dependencies: `pyqtgraph` 0.14.0 and `cantools` 45.1.2 (both MIT).
+- Pressures (oil, fuel, boost, air) are shown in **bar**; they are decoded and stored in kPa.
+
+### Added
+- Signal definitions `databases/seed/signals.yaml`: 14 hand-written signals (engine speed and torque, vehicle
+  speed, coolant, fuel delivery and oil pressure, fuel rate, ambient and exhaust temperature, boost, battery
+  potential, front axle speed, air circuits 1 and 2), each with a source and "requires OEM verification". The
+  training simulator now encodes with the same table. EGR and DPF status are not decoded (no verified source):
+  the dashboard says "requires OEM verification".
+- Decoder: J1939 conventions for "not available" / "error" / reserved values, out-of-range flag, per source
+  address. A DBC file can be loaded (cantools) to add or override signals; it stays on the PC.
+- Staleness: timeout = max(Settings stale timeout, 3 × expected period); a stale value is greyed with its age,
+  never shown as current; never-received values show "—" with the reason. Quality: update rate vs expected,
+  share of invalid values, longest gap.
+- Dashboard tab: large tiles for connection, interface, bitrate, battery, engine speed, vehicle speed, coolant,
+  oil / fuel / boost / air pressure, EGR, DPF, active fault count and warning lamps, with a LIVE / SIMULATION /
+  PLAYBACK label.
+- Live data tab: searchable table (ECU, value, unit, expected range, status, age, quality, source), graph
+  selection, recording with markers (raw CAN log recorded alongside), CSV / JSON export (CSV in the UI language's
+  Excel format), playback of a recording or of a raw CAN log at ×0.5–×4.
+- Graphs tab: one plot per selected signal, linked time axes, time window, pause, cursor read-out, PNG export.
+  Gaps stay gaps (no interpolation).
+- Migration `0007`: `live_parameters`, `recordings`, `live_samples`, `recording_markers`.
+- Tests: 337 in total (recorder fed at 2,000 values/s without holding up the listener).
+
+### Changed
+- Training scenarios (version 2): fuel delivery pressure and air circuit 2 added; EEC1 sent every 20 ms.
+
 ## [0.6.0] — Stage 05 simulator scenarios and training — validated 2026-11-03
 
 ### Decisions (owner, 2026-11-01)

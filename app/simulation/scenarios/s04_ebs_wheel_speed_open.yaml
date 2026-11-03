@@ -1,7 +1,7 @@
 # TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
 # Schema: app/simulation/scenario.py. Raise `version` when you change this file.
 scenario_id: s04_ebs_wheel_speed_open
-version: 1
+version: 2
 seed: 4
 title:
   en: 4. EBS wheel-speed sensor — open circuit (500 kbit/s)
@@ -25,7 +25,7 @@ ecus:
   min_voltage_v: 18.0
   broadcasts:
   - pgn: 61444
-    period_s: 0.05
+    period_s: 0.02
   - pgn: 65262
     period_s: 1.0
   - pgn: 65263
@@ -129,6 +129,16 @@ signals:
     start: 650
     end: 880
     duration_s: 90
+  air_pressure_2:
+    kind: follow
+    source: air_pressure
+    offset: -15
+  fuel_delivery_pressure:
+    kind: random_walk
+    start: 480
+    step: 8
+    minimum: 460
+    maximum: 500
 timeline:
 - at_s: 4
   injection:

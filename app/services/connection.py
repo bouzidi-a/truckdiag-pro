@@ -32,9 +32,11 @@ from app.communication.simulated import SimulatedInterface
 from app.communication.transmit_guard import TransmitGuard
 from app.models.can_log import CanLog
 from app.protocols.j1939.parser import J1939Parser
+from app.protocols.j1939.signals import SignalCatalog
 from app.services.audit import AuditCategory, AuditService
 from app.services.db import Database
 from app.services.ecu_discovery import EcuDiscovery
+from app.services.live_decoder import LiveDecoder
 
 if TYPE_CHECKING:
     from app.simulation.runner import ScenarioRunner
@@ -117,6 +119,10 @@ class ConnectionManager:
         self.info: ConnectionInfo | None = None
         self.parser: J1939Parser | None = None
         self.discovery: EcuDiscovery | None = None
+        #: Stage 06: live values decoded from the J1939 messages of this connection.
+        self.live: LiveDecoder | None = None
+        self.signal_catalog: SignalCatalog | None = None  # None: the hand-written seed table
+        self.stale_timeout_s = 3.0  # Settings → "Stale value timeout"
         self._recorder: RawCanLogger | None = None
         self._recording_id: int | None = None
         self.setup: ConnectionSetup | None = None
@@ -133,6 +139,11 @@ class ConnectionManager:
     @property
     def is_recording(self) -> bool:
         return self._recorder is not None
+
+    @property
+    def can_log_id(self) -> int | None:
+        """Database id of the raw CAN log being recorded (stage 06 links live recordings to it)."""
+        return self._recording_id
 
     def create_interface(
         self, interface_key: str, channel: str, setup: ConnectionSetup | None = None
@@ -253,6 +264,9 @@ class ConnectionManager:
             )
             self.parser = J1939Parser(self.listener)
             self.discovery = EcuDiscovery(self.parser, self.audit, self.db)
+            if self.signal_catalog is None:
+                self.signal_catalog = SignalCatalog.from_seed()
+            self.live = LiveDecoder(self.parser, self.signal_catalog, lambda: self.stale_timeout_s)
             if start_thread:
                 self.listener.start()
             return self.info
@@ -267,6 +281,8 @@ class ConnectionManager:
             self.listener.stop()
             if self.discovery is not None:
                 self.discovery.close()
+            if self.live is not None:
+                self.live.close()
             if self.parser is not None:
                 self.parser.close()
             stats = self.listener.statistics()
@@ -284,6 +300,7 @@ class ConnectionManager:
             )
             self.interface = self.listener = self.info = None
             self.parser = self.discovery = None
+            self.live = None
             self.setup = self.cable_report = None
 
     def _setup_details(self) -> dict:

@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, Integer, String, event
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String, event, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -22,6 +22,7 @@ class ScanSnapshot(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     payload: Mapped[dict[str, Any]] = mapped_column(JSON)
     payload_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    is_training: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())  # stage 05
 
 
 @event.listens_for(ScanSnapshot, "before_update")

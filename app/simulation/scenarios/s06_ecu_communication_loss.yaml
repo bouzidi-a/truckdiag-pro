@@ -1,0 +1,153 @@
+# TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
+# Schema: app/simulation/scenario.py. Raise `version` when you change this file.
+scenario_id: s06_ecu_communication_loss
+version: 1
+seed: 6
+title:
+  en: 6. ECU communication loss
+  fr: 6. Perte de communication d'un calculateur
+description:
+  en: After 10 s the transmission ECU stops sending; the engine ECU then reports a network fault.
+  fr: Après 10 s, le calculateur de boîte cesse d'émettre ; le calculateur moteur signale ensuite un défaut réseau.
+truck:
+  en: Fictional 4x2 tractor, 24 V, 9-pin Deutsch diagnostic socket (simulation only).
+  fr: Tracteur 4x2 fictif, 24 V, prise de diagnostic Deutsch 9 broches (simulation uniquement).
+ecus:
+- key: engine
+  address: 0
+  address_source: 'SAE J1939 base document, preferred address 0 (Engine #1)'
+  function: 0
+  identity_number: 921600
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 61444
+    period_s: 0.05
+  - pgn: 65262
+    period_s: 1.0
+  - pgn: 65263
+    period_s: 0.5
+  - pgn: 65266
+    period_s: 0.1
+  - pgn: 65270
+    period_s: 0.5
+- key: transmission
+  address: 3
+  address_source: 'SAE J1939 base document, preferred address 3 (Transmission #1)'
+  function: 3
+  identity_number: 921603
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 65265
+    period_s: 0.1
+- key: ebs
+  address: 11
+  address_source: SAE J1939 base document, preferred address 11 (Brakes - System Controller)
+  function: 9
+  identity_number: 921611
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65215
+    period_s: 0.1
+- key: body
+  address: 33
+  address_source: SAE J1939 base document, preferred address 33 (Body Controller)
+  function: 128
+  identity_number: 921633
+  min_voltage_v: 12.0
+  broadcasts:
+  - pgn: 65269
+    period_s: 1.0
+  - pgn: 65271
+    period_s: 1.0
+- key: air
+  address: 48
+  address_source: Simulator choice — requires OEM verification
+  function: 129
+  identity_number: 921648
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65198
+    period_s: 1.0
+signals:
+  engine_speed:
+    kind: sine
+    mean: 650
+    amplitude: 12
+    period_s: 7
+  engine_torque:
+    kind: random_walk
+    start: 10
+    step: 2
+    minimum: 6
+    maximum: 16
+  vehicle_speed:
+    kind: constant
+    value: 0
+  wheel_speed:
+    kind: follow
+    source: vehicle_speed
+  coolant_temp:
+    kind: ramp
+    start: 45
+    end: 84
+    duration_s: 600
+  oil_pressure:
+    kind: follow
+    source: engine_speed
+    factor: 0.45
+    offset: 60
+  fuel_rate:
+    kind: random_walk
+    start: 3.2
+    step: 0.2
+    minimum: 2.6
+    maximum: 4.0
+  ambient_temp:
+    kind: constant
+    value: 27
+  intake_manifold_pressure:
+    kind: constant
+    value: 6
+  exhaust_temp:
+    kind: random_walk
+    start: 175
+    step: 3
+    minimum: 160
+    maximum: 200
+  battery_potential:
+    kind: random_walk
+    start: 27.8
+    step: 0.05
+    minimum: 27.4
+    maximum: 28.2
+  air_pressure:
+    kind: ramp
+    start: 650
+    end: 880
+    duration_s: 90
+timeline:
+- at_s: 10
+  injection:
+    type: communication_failure
+    ecu: transmission
+- at_s: 12
+  injection:
+    type: add_dtc
+    ecu: engine
+    dtc:
+      spn: 639
+      fmi: 9
+      oc: 1
+objectives:
+- en: Notice which ECU stopped answering.
+  fr: Remarquer quel calculateur ne répond plus.
+- en: 'Decide where to look first: the silent ECU or the network.'
+  fr: 'Décider où chercher d''abord : le calculateur muet ou le réseau.'
+expected_findings:
+- en: Transmission 0x03 appears under Communication; engine reports SPN 639 FMI 9.
+  fr: La boîte 0x03 apparaît dans Communication ; le moteur signale SPN 639 FMI 9.
+- en: 'Next: supply, ground and CAN wiring of the transmission ECU, then its connector.'
+  fr: 'Ensuite : alimentation, masse et câblage CAN du calculateur de boîte, puis son connecteur.'
+hints:
+- en: An ECU that stops sending is listed as a communication item, not as an ECU report.
+  fr: Un calculateur qui cesse d'émettre est listé comme élément de communication, pas comme un report de calculateur.

@@ -441,7 +441,9 @@ class FaultCodesTab(QWidget):
         info, discovery = self.manager.info, self.manager.discovery
         if info is None or discovery is None:
             return None
-        snapshot = self.snapshots.save_current(discovery, connection_id=info.connection_id)
+        # Anything saved on the simulator is training data (stage 05): flagged so it never looks like a real scan.
+        snapshot = self.snapshots.save_current(discovery, connection_id=info.connection_id,
+                                               is_training=info.is_simulation)
         self.last_snapshot = snapshot
         self._show_scan_label()
         self._update_buttons()

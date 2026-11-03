@@ -1,0 +1,157 @@
+# TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
+# Schema: app/simulation/scenario.py. Raise `version` when you change this file.
+scenario_id: s04_ebs_wheel_speed_open
+version: 1
+seed: 4
+title:
+  en: 4. EBS wheel-speed sensor — open circuit (500 kbit/s)
+  fr: 4. Capteur de vitesse de roue EBS — circuit ouvert (500 kbit/s)
+description:
+  en: This truck has a Type 2 (green) socket at 500 kbit/s. The EBS reports an open circuit on a wheel-speed sensor.
+  fr: Ce camion a une prise Type 2 (verte) à 500 kbit/s. L'EBS signale un circuit ouvert sur un capteur de vitesse
+    de roue.
+truck:
+  en: Fictional 6x2 rigid, 24 V, 9-pin Deutsch Type 2 socket (simulation only).
+  fr: Porteur 6x2 fictif, 24 V, prise Deutsch 9 broches Type 2 (simulation uniquement).
+connection:
+  connector_id: deutsch_9_pin_type_2
+  vehicle_bitrate: 500000
+ecus:
+- key: engine
+  address: 0
+  address_source: 'SAE J1939 base document, preferred address 0 (Engine #1)'
+  function: 0
+  identity_number: 921600
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 61444
+    period_s: 0.05
+  - pgn: 65262
+    period_s: 1.0
+  - pgn: 65263
+    period_s: 0.5
+  - pgn: 65266
+    period_s: 0.1
+  - pgn: 65270
+    period_s: 0.5
+- key: transmission
+  address: 3
+  address_source: 'SAE J1939 base document, preferred address 3 (Transmission #1)'
+  function: 3
+  identity_number: 921603
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 65265
+    period_s: 0.1
+- key: ebs
+  address: 11
+  address_source: SAE J1939 base document, preferred address 11 (Brakes - System Controller)
+  function: 9
+  identity_number: 921611
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65215
+    period_s: 0.1
+- key: body
+  address: 33
+  address_source: SAE J1939 base document, preferred address 33 (Body Controller)
+  function: 128
+  identity_number: 921633
+  min_voltage_v: 12.0
+  broadcasts:
+  - pgn: 65269
+    period_s: 1.0
+  - pgn: 65271
+    period_s: 1.0
+- key: air
+  address: 48
+  address_source: Simulator choice — requires OEM verification
+  function: 129
+  identity_number: 921648
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65198
+    period_s: 1.0
+signals:
+  engine_speed:
+    kind: sine
+    mean: 650
+    amplitude: 12
+    period_s: 7
+  engine_torque:
+    kind: random_walk
+    start: 10
+    step: 2
+    minimum: 6
+    maximum: 16
+  vehicle_speed:
+    kind: constant
+    value: 0
+  wheel_speed:
+    kind: follow
+    source: vehicle_speed
+  coolant_temp:
+    kind: ramp
+    start: 45
+    end: 84
+    duration_s: 600
+  oil_pressure:
+    kind: follow
+    source: engine_speed
+    factor: 0.45
+    offset: 60
+  fuel_rate:
+    kind: random_walk
+    start: 3.2
+    step: 0.2
+    minimum: 2.6
+    maximum: 4.0
+  ambient_temp:
+    kind: constant
+    value: 27
+  intake_manifold_pressure:
+    kind: constant
+    value: 6
+  exhaust_temp:
+    kind: random_walk
+    start: 175
+    step: 3
+    minimum: 160
+    maximum: 200
+  battery_potential:
+    kind: random_walk
+    start: 27.8
+    step: 0.05
+    minimum: 27.4
+    maximum: 28.2
+  air_pressure:
+    kind: ramp
+    start: 650
+    end: 880
+    duration_s: 90
+timeline:
+- at_s: 4
+  injection:
+    type: open_circuit
+    signal: wheel_speed
+    ecu: ebs
+    dtc:
+      spn: 789
+      fmi: 5
+      oc: 1
+objectives:
+- en: 'Connect at the right bitrate (hint: look at the socket colour).'
+  fr: 'Se connecter au bon débit (indice : regardez la couleur de la prise).'
+- en: Find the EBS fault and the next electrical test.
+  fr: Trouver le défaut EBS et le contrôle électrique suivant.
+expected_findings:
+- en: 250 kbit/s gives only errors; 500 kbit/s works (Type 2 socket).
+  fr: 250 kbit/s ne donne que des erreurs ; 500 kbit/s fonctionne (prise Type 2).
+- en: EBS 0x0B reports SPN 789 FMI 5 (current below normal / open circuit); the wheel-speed value shows an error.
+  fr: L'EBS 0x0B signale SPN 789 FMI 5 (courant inférieur à la normale / circuit ouvert) ; la vitesse de roue indique
+    une erreur.
+- en: 'Next: check the sensor resistance and wiring continuity per the OEM wiring diagram.'
+  fr: 'Ensuite : contrôler la résistance du capteur et la continuité du faisceau selon le schéma électrique constructeur.'
+hints:
+- en: Try the passive bitrate auto-detect in the wizard.
+  fr: Essayez la détection automatique passive du débit dans l'assistant.

@@ -32,6 +32,7 @@ from app.gui.design.glass import GlassBackdrop, Sidebar
 from app.gui.design.motion import fade_in
 from app.gui.pages.connection_page import ConnectionPage
 from app.gui.tabs.fault_codes_tab import FaultCodesTab
+from app.gui.tabs.learning_tab import LearningTab
 from app.gui.tabs.placeholder_tab import PlaceholderTab
 from app.gui.tabs.settings_tab import SettingsTab
 from app.gui.theme import apply_theme
@@ -91,6 +92,10 @@ class MainWindow(QMainWindow):
                     self.update_connection_status,
                     lambda: self.context.settings.voltage_thresholds,
                 )
+            elif key == "learning":
+                connection_page = self.tab_widgets["connection"]
+                assert isinstance(connection_page, ConnectionPage)
+                widget = LearningTab(context.training, connection_page.disconnect_bus, self.update_connection_status)
             elif key == "fault_codes":
                 widget = FaultCodesTab(
                     context.connection, context.knowledge, context.snapshots, lambda: self.context.settings
@@ -130,9 +135,19 @@ class MainWindow(QMainWindow):
         strip.addWidget(self.connection_label, 1)
         strip.addWidget(self.mode_indicator)
 
+        # Stage 05: impossible-to-miss banner whenever the simulator (training truck) is connected.
+        self.training_banner = QLabel()
+        self.training_banner.setObjectName("trainingBanner")
+        self.training_banner.setWordWrap(True)
+        self.training_banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.training_banner.setStyleSheet(
+            "background:#ff9f0a;color:#1d1d1f;font-weight:800;font-size:14pt;padding:8px 14px;border-radius:12px;")
+        self.training_banner.hide()
+
         page = QVBoxLayout()
         page.setContentsMargins(8, 4, 0, 0)
         page.setSpacing(2)
+        page.addWidget(self.training_banner)
         page.addWidget(self.page_title)
         page.addWidget(self.page_subtitle)
         page.addSpacing(6)
@@ -207,6 +222,7 @@ class MainWindow(QMainWindow):
 
     def update_connection_status(self) -> None:
         info = self.context.connection.info
+        self.update_training_banner()
         if info is None:
             self.connection_label.setText(tr("status.not_connected"))
             self.set_mode_indicator("mode.no_bus")
@@ -215,6 +231,18 @@ class MainWindow(QMainWindow):
             tr("status.connected", interface=info.interface_name, bitrate=info.bitrate // 1000, channel=info.channel)
         )
         self.set_mode_indicator("mode.simulation_listen_only" if info.is_simulation else "mode.listen_only")
+
+    def update_training_banner(self) -> None:
+        info = self.context.connection.info
+        scenario = self.context.training.active
+        if info is None or not info.is_simulation:
+            self.training_banner.hide()
+            return
+        text = tr("training.banner")
+        if scenario is not None:
+            text += " — " + tr("training.banner_scenario", title=scenario.title.text(translator().language))
+        self.training_banner.setText(text)
+        self.training_banner.show()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt API)
         connection_page = self.tab_widgets["connection"]

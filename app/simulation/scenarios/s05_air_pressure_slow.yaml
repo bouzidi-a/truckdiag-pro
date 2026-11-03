@@ -1,0 +1,152 @@
+# TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
+# Schema: app/simulation/scenario.py. Raise `version` when you change this file.
+scenario_id: s05_air_pressure_slow
+version: 1
+seed: 5
+title:
+  en: 5. Air pressure builds up too slowly
+  fr: 5. Montée en pression d'air trop lente
+description:
+  en: Engine running, but the air pressure rises very slowly; after a while the air ECU reports low pressure.
+  fr: Moteur tournant, mais la pression d'air monte très lentement ; au bout d'un moment le calculateur d'air signale
+    une pression basse.
+truck:
+  en: Fictional 4x2 tractor, 24 V, 9-pin Deutsch diagnostic socket (simulation only).
+  fr: Tracteur 4x2 fictif, 24 V, prise de diagnostic Deutsch 9 broches (simulation uniquement).
+ecus:
+- key: engine
+  address: 0
+  address_source: 'SAE J1939 base document, preferred address 0 (Engine #1)'
+  function: 0
+  identity_number: 921600
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 61444
+    period_s: 0.05
+  - pgn: 65262
+    period_s: 1.0
+  - pgn: 65263
+    period_s: 0.5
+  - pgn: 65266
+    period_s: 0.1
+  - pgn: 65270
+    period_s: 0.5
+- key: transmission
+  address: 3
+  address_source: 'SAE J1939 base document, preferred address 3 (Transmission #1)'
+  function: 3
+  identity_number: 921603
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 65265
+    period_s: 0.1
+- key: ebs
+  address: 11
+  address_source: SAE J1939 base document, preferred address 11 (Brakes - System Controller)
+  function: 9
+  identity_number: 921611
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65215
+    period_s: 0.1
+- key: body
+  address: 33
+  address_source: SAE J1939 base document, preferred address 33 (Body Controller)
+  function: 128
+  identity_number: 921633
+  min_voltage_v: 12.0
+  broadcasts:
+  - pgn: 65269
+    period_s: 1.0
+  - pgn: 65271
+    period_s: 1.0
+- key: air
+  address: 48
+  address_source: Simulator choice — requires OEM verification
+  function: 129
+  identity_number: 921648
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65198
+    period_s: 1.0
+signals:
+  engine_speed:
+    kind: sine
+    mean: 650
+    amplitude: 12
+    period_s: 7
+  engine_torque:
+    kind: random_walk
+    start: 10
+    step: 2
+    minimum: 6
+    maximum: 16
+  vehicle_speed:
+    kind: constant
+    value: 0
+  wheel_speed:
+    kind: follow
+    source: vehicle_speed
+  coolant_temp:
+    kind: ramp
+    start: 45
+    end: 84
+    duration_s: 600
+  oil_pressure:
+    kind: follow
+    source: engine_speed
+    factor: 0.45
+    offset: 60
+  fuel_rate:
+    kind: random_walk
+    start: 3.2
+    step: 0.2
+    minimum: 2.6
+    maximum: 4.0
+  ambient_temp:
+    kind: constant
+    value: 27
+  intake_manifold_pressure:
+    kind: constant
+    value: 6
+  exhaust_temp:
+    kind: random_walk
+    start: 175
+    step: 3
+    minimum: 160
+    maximum: 200
+  battery_potential:
+    kind: random_walk
+    start: 27.8
+    step: 0.05
+    minimum: 27.4
+    maximum: 28.2
+  air_pressure:
+    kind: ramp
+    start: 300
+    end: 850
+    duration_s: 900
+timeline:
+- at_s: 60
+  injection:
+    type: add_dtc
+    ecu: air
+    dtc:
+      spn: 1087
+      fmi: 18
+      oc: 1
+objectives:
+- en: Follow the air pressure value over a few minutes (Simulator speed ×5 helps).
+  fr: Suivre la pression d'air pendant quelques minutes (la vitesse ×5 du simulateur aide).
+- en: List what you would check on the air system.
+  fr: Lister ce que vous contrôleriez sur le circuit d'air.
+expected_findings:
+- en: Air pressure rises far slower than normal; SPN 1087 FMI 18 reported by the air ECU.
+  fr: La pression d'air monte bien plus lentement que la normale ; SPN 1087 FMI 18 signalé par le calculateur d'air.
+- en: 'Next: leak check with the engine off, compressor and governor/unloader operation, air dryer (verify with
+    OEM procedure).'
+  fr: 'Ensuite : contrôle des fuites moteur arrêté, fonctionnement du compresseur et du régulateur, dessiccateur
+    (selon la procédure constructeur).'
+hints:
+- en: Compare the build-up time with the manufacturer's specification.
+  fr: Comparez le temps de montée avec la spécification du constructeur.

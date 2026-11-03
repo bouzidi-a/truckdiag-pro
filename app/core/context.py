@@ -12,6 +12,7 @@ from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalo
 from app.services.db import Database
 from app.services.knowledge_base import KnowledgeBase
 from app.services.scan_snapshots import ScanSnapshotService
+from app.services.training import TrainingService
 
 
 @dataclass
@@ -26,3 +27,4 @@ class AppContext:
     profiles: ConnectionProfiles
     knowledge: KnowledgeBase  # stage 04: SPN/FMI definitions and guidance
     snapshots: ScanSnapshotService  # stage 04: immutable scan snapshots
+    training: TrainingService  # stage 05: learning mode scenarios and attempts

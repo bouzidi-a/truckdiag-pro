@@ -1,0 +1,143 @@
+# TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
+# Schema: app/simulation/scenario.py. Raise `version` when you change this file.
+scenario_id: s01_healthy_truck
+version: 1
+seed: 1
+title:
+  en: 1. Healthy truck
+  fr: 1. Camion sain
+description:
+  en: Engine idling, no fault codes. Learn what a normal bus, ECU list and live values look like.
+  fr: Moteur au ralenti, aucun code défaut. Apprenez à quoi ressemblent un bus, une liste de calculateurs et des
+    valeurs normales.
+truck:
+  en: Fictional 4x2 tractor, 24 V, 9-pin Deutsch diagnostic socket (simulation only).
+  fr: Tracteur 4x2 fictif, 24 V, prise de diagnostic Deutsch 9 broches (simulation uniquement).
+ecus:
+- key: engine
+  address: 0
+  address_source: 'SAE J1939 base document, preferred address 0 (Engine #1)'
+  function: 0
+  identity_number: 921600
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 61444
+    period_s: 0.05
+  - pgn: 65262
+    period_s: 1.0
+  - pgn: 65263
+    period_s: 0.5
+  - pgn: 65266
+    period_s: 0.1
+  - pgn: 65270
+    period_s: 0.5
+- key: transmission
+  address: 3
+  address_source: 'SAE J1939 base document, preferred address 3 (Transmission #1)'
+  function: 3
+  identity_number: 921603
+  min_voltage_v: 18.0
+  broadcasts:
+  - pgn: 65265
+    period_s: 0.1
+- key: ebs
+  address: 11
+  address_source: SAE J1939 base document, preferred address 11 (Brakes - System Controller)
+  function: 9
+  identity_number: 921611
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65215
+    period_s: 0.1
+- key: body
+  address: 33
+  address_source: SAE J1939 base document, preferred address 33 (Body Controller)
+  function: 128
+  identity_number: 921633
+  min_voltage_v: 12.0
+  broadcasts:
+  - pgn: 65269
+    period_s: 1.0
+  - pgn: 65271
+    period_s: 1.0
+- key: air
+  address: 48
+  address_source: Simulator choice — requires OEM verification
+  function: 129
+  identity_number: 921648
+  min_voltage_v: 16.0
+  broadcasts:
+  - pgn: 65198
+    period_s: 1.0
+signals:
+  engine_speed:
+    kind: sine
+    mean: 650
+    amplitude: 12
+    period_s: 7
+  engine_torque:
+    kind: random_walk
+    start: 10
+    step: 2
+    minimum: 6
+    maximum: 16
+  vehicle_speed:
+    kind: constant
+    value: 0
+  wheel_speed:
+    kind: follow
+    source: vehicle_speed
+  coolant_temp:
+    kind: ramp
+    start: 45
+    end: 84
+    duration_s: 600
+  oil_pressure:
+    kind: follow
+    source: engine_speed
+    factor: 0.45
+    offset: 60
+  fuel_rate:
+    kind: random_walk
+    start: 3.2
+    step: 0.2
+    minimum: 2.6
+    maximum: 4.0
+  ambient_temp:
+    kind: constant
+    value: 27
+  intake_manifold_pressure:
+    kind: constant
+    value: 6
+  exhaust_temp:
+    kind: random_walk
+    start: 175
+    step: 3
+    minimum: 160
+    maximum: 200
+  battery_potential:
+    kind: random_walk
+    start: 27.8
+    step: 0.05
+    minimum: 27.4
+    maximum: 28.2
+  air_pressure:
+    kind: ramp
+    start: 650
+    end: 880
+    duration_s: 90
+timeline: []
+objectives:
+- en: Connect with the wizard and pass all connection tests.
+  fr: Se connecter avec l'assistant et réussir tous les tests de connexion.
+- en: List the ECUs found and their addresses.
+  fr: Lister les calculateurs trouvés et leurs adresses.
+expected_findings:
+- en: 'Five ECUs answer: engine 0x00, transmission 0x03, EBS 0x0B, body controller 0x21, air ECU 0x30.'
+  fr: 'Cinq calculateurs répondent : moteur 0x00, boîte 0x03, EBS 0x0B, contrôleur de carrosserie 0x21, calculateur
+    d''air 0x30.'
+- en: No active fault code.
+  fr: Aucun code défaut actif.
+hints:
+- en: Use the Connection & Connector page, then the Fault codes tab.
+  fr: Utilisez la page Connexion et connecteur, puis l'onglet Codes défaut.

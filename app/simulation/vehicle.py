@@ -2,6 +2,8 @@
 
 This is the *vehicle side* of the simulation, so it is the one place allowed to put frames on a bus. It always
 creates its own ``virtual`` bus (in-process memory, no hardware) and therefore can never reach a real truck.
+Stage 05: with a ``ScenarioRunner`` the vehicle's ECUs, signals and faults come from a training scenario instead
+of the fixed set below (the connection conditions — bitrate, ignition, wiring — still apply first).
 Stage 02 adds simulated J1939 ECUs (engine 0x00, transmission 0x03, brakes/EBS 0x0B, see ``app/simulation/ecus``):
 they claim their addresses at start, broadcast DM1 and answer requests. Scenarios and fault injection: stage 05.
 """
@@ -12,12 +14,16 @@ import logging
 import threading
 import time
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import can
 
 from app.communication.frame import CanFrame
 from app.protocols.j1939.message import J1939Message
 from app.simulation.ecus import SimulatedEcu, SimulatedEcuConfig, default_ecu_configs
+
+if TYPE_CHECKING:
+    from app.simulation.runner import ScenarioRunner
 
 log = logging.getLogger(__name__)
 
@@ -57,7 +63,9 @@ class SimulatedVehicleConfig:
 
 
 class SimulatedVehicle:
-    def __init__(self, channel: str, config: SimulatedVehicleConfig, interface_bitrate: int) -> None:
+    def __init__(
+        self, channel: str, config: SimulatedVehicleConfig, interface_bitrate: int, runner: ScenarioRunner | None = None
+    ) -> None:
         if not channel.startswith(SIMULATION_CHANNEL_PREFIX):
             raise ValueError("The simulated vehicle only runs on a private simulation channel")
         self.channel = channel
@@ -70,7 +78,12 @@ class SimulatedVehicle:
         self._pending_error_frames = 0
         self._lock = threading.Lock()
         self.frames_sent = 0
-        self.ecus = [SimulatedEcu(config, self._send_frame) for config in config.ecus]
+        self.runner = runner
+        if runner is not None:
+            runner.resync()
+            self.ecus = runner.engine.ecus
+        else:
+            self.ecus = [SimulatedEcu(config, self._send_frame) for config in config.ecus]
         self.requests_received = 0
 
     @property
@@ -144,6 +157,13 @@ class SimulatedVehicle:
                 while error_sent < due:
                     self._send(can.Message(is_error_frame=True))
                     error_sent += 1
+            elif self.config.ignition_on and self.runner is not None:
+                self._receive_requests(self.runner.sim_time)
+                for frame in self.runner.frames_due():
+                    if frame.arbitration_id is None:
+                        self._send(can.Message(is_error_frame=True))
+                    else:
+                        self._send_frame(frame.arbitration_id, frame.data)
             elif self.config.ignition_on:
                 if not ecus_started:
                     for ecu in self.ecus:

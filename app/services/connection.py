@@ -18,6 +18,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from app.communication.can_frame_listener import CanFrameListener, ListenerEvent
 from app.communication.connectors.cable import AdapterCable
@@ -34,6 +35,9 @@ from app.protocols.j1939.parser import J1939Parser
 from app.services.audit import AuditCategory, AuditService
 from app.services.db import Database
 from app.services.ecu_discovery import EcuDiscovery
+
+if TYPE_CHECKING:
+    from app.simulation.runner import ScenarioRunner
 
 log = logging.getLogger(__name__)
 
@@ -119,6 +123,8 @@ class ConnectionManager:
         self.cable_report: CableReport | None = None
         #: Simulated truck (bitrate, ignition, voltage, faults ...) for simulator connections; None = defaults.
         self.simulation: SimulatedConnectionState | None = None
+        #: Training scenario attached to simulator connections (stage 05); never used with a real adapter.
+        self.scenario: ScenarioRunner | None = None
 
     @property
     def is_connected(self) -> bool:
@@ -139,6 +145,7 @@ class ConnectionManager:
             if report is not None and state.wiring is Wiring.CORRECT:
                 state = state.with_changes(wiring=wiring_from_report(report))
             interface.set_connection_state(state)
+            interface.set_scenario(self.scenario)
         return interface, report
 
     def require_oem_pin_acknowledgement(
@@ -241,6 +248,7 @@ class ConnectionManager:
                     "listen_only_hardware": interface.capabilities.supports_listen_only,
                     "transmit_level": self.guard.level.value,
                     **self._setup_details(),
+                    "scenario": self.scenario.scenario.scenario_id if interface.is_simulation and self.scenario else None,
                 },
             )
             self.parser = J1939Parser(self.listener)

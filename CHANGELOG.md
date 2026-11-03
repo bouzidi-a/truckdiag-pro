@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.7.0] — Stage 06 live data — awaiting owner review
+## [0.7.0] — Stage 06 live data — validated 2026-11-03
 
 ### Decisions (owner, 2026-11-03)
 - D4: graphs with PyQtGraph. New dependencies: `pyqtgraph` 0.14.0 and `cantools` 45.1.2 (both MIT).

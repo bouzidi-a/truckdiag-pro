@@ -15,8 +15,8 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | 03 | Diagnostic connector (9-pin Deutsch), adapter cables, connection wizard, connector test | [stage-03-diagnostic-connector.md](stage-03-diagnostic-connector.md) | validated |
 | 04 | Fault-code engine and SPN/FMI knowledge base, Fault codes tab, DM3 guard | [stage-04-fault-code-engine.md](stage-04-fault-code-engine.md) | validated |
 | 05 | Simulator scenarios, fault injection, training mode | [stage-05-simulator-and-training.md](stage-05-simulator-and-training.md) | validated |
-| 06 | Live data: decoding, staleness, dashboard, graphs, recording, export, playback | [stage-06-live-data.md](stage-06-live-data.md) | awaiting owner review |
-| 07 | Real CAN interfaces on Windows + truck test checklist | [stage-07-real-adapters.md](stage-07-real-adapters.md) | not started |
+| 06 | Live data: decoding, staleness, dashboard, graphs, recording, export, playback | [stage-06-live-data.md](stage-06-live-data.md) | validated |
+| 07 | Real CAN interfaces on Windows + truck test checklist | [stage-07-real-adapters.md](stage-07-real-adapters.md) | in progress |
 | 08 | Vehicle sessions, guided workflow, test plans, repairs | [stage-08-sessions-and-workflow.md](stage-08-sessions-and-workflow.md) | not started |
 | 09 | Vehicle profiles (YAML, incl. connector section), Renault Premium Lander, MAN/Volvo skeletons | [stage-09-vehicle-profiles.md](stage-09-vehicle-profiles.md) | not started |
 | 10 | Circuit Test Assistant | [stage-10-circuit-test-assistant.md](stage-10-circuit-test-assistant.md) | not started |

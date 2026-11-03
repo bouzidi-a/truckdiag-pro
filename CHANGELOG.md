@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.6.0] — Stage 05 simulator scenarios and training — awaiting owner review
+## [0.6.0] — Stage 05 simulator scenarios and training — validated 2026-11-03
 
 ### Decisions (owner, 2026-11-01)
 - D6: scenario files are YAML (safe loader) validated by Pydantic.

@@ -31,13 +31,17 @@ from app.core.logging_setup import set_level
 from app.gui.design.glass import GlassBackdrop, Sidebar
 from app.gui.design.motion import fade_in
 from app.gui.pages.connection_page import ConnectionPage
+from app.gui.tabs.dashboard_tab import DashboardTab
 from app.gui.tabs.fault_codes_tab import FaultCodesTab
+from app.gui.tabs.graphs_tab import GraphsTab
+from app.gui.tabs.live_data_tab import LiveDataTab
 from app.gui.tabs.learning_tab import LearningTab
 from app.gui.tabs.placeholder_tab import PlaceholderTab
 from app.gui.tabs.settings_tab import SettingsTab
 from app.gui.theme import apply_theme
 from app.i18n import set_language, tr, translator
 from app.services.audit import AuditCategory
+from app.services.live_decoder import LiveDataHub
 
 log = logging.getLogger(__name__)
 
@@ -81,6 +85,9 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.tab_widgets: dict[str, QWidget] = {}
+        # Stage 06: one place that says what the dashboard, live table and graphs show (live / simulation / playback).
+        self.hub = LiveDataHub(context.connection)
+        context.connection.stale_timeout_s = context.settings.stale_timeout_s
         for key, stage in TAB_SPECS:
             if key == "settings":
                 widget: QWidget = SettingsTab(context.settings, context.data_dir, self.apply_settings_change)
@@ -96,6 +103,13 @@ class MainWindow(QMainWindow):
                 connection_page = self.tab_widgets["connection"]
                 assert isinstance(connection_page, ConnectionPage)
                 widget = LearningTab(context.training, connection_page.disconnect_bus, self.update_connection_status)
+            elif key == "dashboard":
+                widget = DashboardTab(context.connection, self.hub)
+            elif key == "live_data":
+                widget = LiveDataTab(context.connection, self.hub, context.db,
+                                     lambda: self.context.settings.stale_timeout_s)
+            elif key == "graphs":
+                widget = GraphsTab(self.hub, context.audit)
             elif key == "fault_codes":
                 widget = FaultCodesTab(
                     context.connection, context.knowledge, context.snapshots, lambda: self.context.settings
@@ -245,6 +259,9 @@ class MainWindow(QMainWindow):
         self.training_banner.show()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt API)
+        live_tab = self.tab_widgets["live_data"]
+        if isinstance(live_tab, LiveDataTab):
+            live_tab.stop_all()
         connection_page = self.tab_widgets["connection"]
         if isinstance(connection_page, ConnectionPage) and self.context.connection.is_connected:
             connection_page.disconnect_bus()
@@ -292,6 +309,8 @@ class MainWindow(QMainWindow):
                 apply_theme(app, new.theme)
             self.backdrop.refresh_theme()
             self.sidebar.update()
+        if "stale_timeout_s" in diff:
+            self.context.connection.stale_timeout_s = new.stale_timeout_s
         if "log_level" in diff:
             set_level(new.log_level)
         return True

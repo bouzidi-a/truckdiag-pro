@@ -15,7 +15,7 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | 03 | Diagnostic connector (9-pin Deutsch), adapter cables, connection wizard, connector test | [stage-03-diagnostic-connector.md](stage-03-diagnostic-connector.md) | validated |
 | 04 | Fault-code engine and SPN/FMI knowledge base, Fault codes tab, DM3 guard | [stage-04-fault-code-engine.md](stage-04-fault-code-engine.md) | validated |
 | 05 | Simulator scenarios, fault injection, training mode | [stage-05-simulator-and-training.md](stage-05-simulator-and-training.md) | validated |
-| 06 | Live data: decoding, staleness, dashboard, graphs, recording, export, playback | [stage-06-live-data.md](stage-06-live-data.md) | in progress |
+| 06 | Live data: decoding, staleness, dashboard, graphs, recording, export, playback | [stage-06-live-data.md](stage-06-live-data.md) | awaiting owner review |
 | 07 | Real CAN interfaces on Windows + truck test checklist | [stage-07-real-adapters.md](stage-07-real-adapters.md) | not started |
 | 08 | Vehicle sessions, guided workflow, test plans, repairs | [stage-08-sessions-and-workflow.md](stage-08-sessions-and-workflow.md) | not started |
 | 09 | Vehicle profiles (YAML, incl. connector section), Renault Premium Lander, MAN/Volvo skeletons | [stage-09-vehicle-profiles.md](stage-09-vehicle-profiles.md) | not started |
@@ -66,7 +66,7 @@ Defaults are used in the stage prompts until the owner decides otherwise.
 | D1 | Stage order and split (14 stages above) | This list | all |
 | D2 | GUI toolkit | **Decided 2026-10-21:** PySide6 (LGPL) — not PyQt6 | 00 and all GUI work |
 | D3 | ORM and migrations | **Decided 2026-10-21:** SQLAlchemy 2.0 + Alembic — not SQLModel | 00 and all DB work |
-| D4 | Live graphs | PyQtGraph (PNG export reused for PDF) — no Matplotlib | 06, 12 |
+| D4 | Live graphs | **Decided 2026-11-03:** PyQtGraph (PNG export reused for PDF) — no Matplotlib | 06, 12 |
 | D5 | PDF library | ReportLab — not WeasyPrint | 12 |
 | D6 | Profile format | **Decided 2026-11-01:** YAML (safe loader) validated by Pydantic, for scenario files (05) and profiles (09) | 09 (also scenario files in 05) |
 | D7 | Packaging | PyInstaller one-folder + Inno Setup installer | 13 |

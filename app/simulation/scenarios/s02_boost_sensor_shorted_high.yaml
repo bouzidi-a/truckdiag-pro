@@ -1,7 +1,7 @@
 # TruckDiag Pro training scenario (stage 05). Fictional truck, simulation only — no OEM data implied.
 # Schema: app/simulation/scenario.py. Raise `version` when you change this file.
 scenario_id: s02_boost_sensor_shorted_high
-version: 1
+version: 2
 seed: 2
 title:
   en: 2. Boost pressure sensor — voltage high
@@ -22,7 +22,7 @@ ecus:
   min_voltage_v: 18.0
   broadcasts:
   - pgn: 61444
-    period_s: 0.05
+    period_s: 0.02
   - pgn: 65262
     period_s: 1.0
   - pgn: 65263
@@ -126,6 +126,16 @@ signals:
     start: 650
     end: 880
     duration_s: 90
+  air_pressure_2:
+    kind: follow
+    source: air_pressure
+    offset: -15
+  fuel_delivery_pressure:
+    kind: random_walk
+    start: 480
+    step: 8
+    minimum: 460
+    maximum: 500
 timeline:
 - at_s: 8
   injection:

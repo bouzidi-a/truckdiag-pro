@@ -82,7 +82,7 @@ def test_encoding_round_trip_and_special_values():
     assert decode_signal("coolant_temp", error) is SpecialValue.ERROR
     assert decode_signal("coolant_temp", encode_pgn(PGN_ET1, {})) is SpecialValue.NOT_AVAILABLE
     assert all(e.verification == "requires_oem_verification" and e.source for e in ENCODINGS.values())
-    assert len(ENCODINGS) == 12
+    assert len(ENCODINGS) == 14  # stage 06 shares the table with the live decoder
 
 
 def test_signal_models():
@@ -121,7 +121,7 @@ def test_healthy_truck_broadcasts_all_ecus_and_signals():
     frames = _run(engine, 3.0)
     assert {parse_id(f.arbitration_id).sa for f in frames} == {0x00, 0x03, 0x0B, 0x21, 0x30}
     eec1 = _pgn_frames(frames, 0x00, PGN_EEC1)
-    assert 50 <= len(eec1) <= 70  # every 50 ms
+    assert 140 <= len(eec1) <= 160  # every 20 ms
     assert 630 <= decode_signal("engine_speed", eec1[-1].data) <= 670
     dm1 = _last_dm1(frames, 0x00)
     assert dm1 is not None and dm1.dtcs == ()

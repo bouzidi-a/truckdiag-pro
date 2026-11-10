@@ -9,6 +9,7 @@ from app.models.dtc_reading import DtcReading
 from app.models.ecu import Ecu
 from app.models.live import LiveParameter, LiveSample, Recording, RecordingMarker
 from app.models.measurement import Measurement
+from app.models.profile import VehicleProfileRow
 from app.models.repair import Repair
 from app.models.session import DiagnosticSession
 from app.models.technician import Technician
@@ -39,6 +40,7 @@ __all__ = [
     "TestStep",
     "Vehicle",
     "WorkflowStep",
+    "VehicleProfileRow",
     "LiveParameter",
     "LiveSample",
     "Recording",

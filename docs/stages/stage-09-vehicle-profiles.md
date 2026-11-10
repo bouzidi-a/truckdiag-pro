@@ -4,9 +4,12 @@ Branch: `stage/09-vehicle-profiles` · Depends on: stage 08 · Read first: `CLAU
 (no invented OEM data).
 
 ## Open decisions
-- D6 Format — default **YAML** (safe loader) validated by Pydantic v2; JSON accepted as an alternative input.
-- Who supplies/validates OEM facts (connector location, ECU addresses, CAN topology): the owner from workshop
-  experience and documentation they hold. Default: every OEM fact starts as `requires_oem_verification`.
+- **Resolved 2026-11-10 — D6:** YAML (safe loader) validated by Pydantic v2.
+- **Resolved 2026-11-10 — OEM facts:** the owner supplies and verifies them from workshop experience and
+  documentation. Shipped profiles contain **no invented OEM data**: only genuinely standard facts (SAE J1939
+  preferred addresses, generic live parameters) are marked `verified` with their SAE source; every OEM-specific
+  fact (connector type/location, CAN topology, the truck's actual ECU addresses) ships as
+  `requires_oem_verification` for the owner to confirm (owner check #1).
 
 ## Goal
 Editable vehicle profiles, without code changes, that tailor the app to a truck family: which ECUs to expect,

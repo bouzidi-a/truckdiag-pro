@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.i18n import tr
+from app.services.profile_service import ProfileService
 from app.services.session_service import SessionService, VehicleData
 from app.services.vin import validate_vin
 
@@ -38,12 +39,14 @@ class VehicleDialog(QDialog):
         vehicle: VehicleData | None = None,
         *,
         vin_from_bus: Callable[[], str | None] | None = None,
+        profiles: "ProfileService | None" = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.service = service
         self.vehicle = vehicle
         self._vin_from_bus = vin_from_bus
+        self.profiles = profiles
         self.result_vehicle: VehicleData | None = None
         self.setWindowTitle(tr("vehicle.title"))
 
@@ -66,6 +69,17 @@ class VehicleDialog(QDialog):
         self.registration_edit = QLineEdit(vehicle.registration if vehicle else "")
         self.notes_edit = QPlainTextEdit(vehicle.notes if vehicle else "")
         self.notes_edit.setMaximumHeight(70)
+        self.profile_combo = QComboBox()
+        self.profile_combo.addItem(tr("vehicle.profile_none"), None)
+        if profiles is not None:
+            for loaded in profiles.profiles():
+                self.profile_combo.addItem(f"{loaded.profile.brand} {loaded.profile.model_family}", loaded.profile.key)
+            if vehicle is not None:
+                current = profiles.key_for_id(vehicle.profile_id) if hasattr(vehicle, "profile_id") else None
+                if current:
+                    self.profile_combo.setCurrentIndex(self.profile_combo.findData(current))
+        for edit in (self.make_edit, self.model_edit):
+            edit.textChanged.connect(self._suggest_profile)
 
         form = QFormLayout()
         form.addRow(tr("vehicle.vin"), self.vin_edit)
@@ -79,6 +93,8 @@ class VehicleDialog(QDialog):
         form.addRow(tr("vehicle.brake_system"), self.brake_edit)
         form.addRow(tr("vehicle.registration"), self.registration_edit)
         form.addRow(tr("vehicle.notes"), self.notes_edit)
+        if profiles is not None:
+            form.addRow(tr("vehicle.profile"), self.profile_combo)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr("vehicle.save"))
         self.buttons.accepted.connect(self.save)
@@ -88,6 +104,14 @@ class VehicleDialog(QDialog):
         layout.addWidget(self.buttons)
         self.resize(460, 540)
         self._check_vin()
+
+    def _suggest_profile(self) -> None:
+        if self.profiles is None or self.profile_combo.currentData() is not None:
+            return
+        key = self.profiles.best_for(make=self.make_edit.text(), model=self.model_edit.text(),
+                                     vin=self.vin_edit.text().strip() or None)
+        if key:
+            self.profile_combo.setCurrentIndex(max(0, self.profile_combo.findData(key)))
 
     def _check_vin(self) -> None:
         text = self.vin_edit.text().strip()
@@ -134,6 +158,8 @@ class VehicleDialog(QDialog):
         if text and validate_vin(text).errors:
             return  # the note already explains; keep the dialog open
         self.result_vehicle = self.service.save_vehicle(self.data(), self.vehicle.id if self.vehicle else None)
+        if self.profiles is not None:
+            self.profiles.set_vehicle_profile(self.result_vehicle.id, self.profile_combo.currentData())
         self.accept()
 
 

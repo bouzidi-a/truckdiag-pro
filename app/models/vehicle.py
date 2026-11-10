@@ -20,5 +20,6 @@ class Vehicle(Base):
     gearbox: Mapped[str] = mapped_column(String(120), default="")
     brake_system: Mapped[str] = mapped_column(String(120), default="")
     registration: Mapped[str] = mapped_column(String(32), default="")
+    profile_id: Mapped[int | None] = mapped_column(Integer)  # stage 09: selected vehicle profile (vehicle_profiles.id)
     notes: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime)  # UTC

@@ -12,6 +12,8 @@ from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalo
 from app.services.db import Database
 from app.services.knowledge_base import KnowledgeBase
 from app.services.scan_snapshots import ScanSnapshotService
+from app.services.profile_service import ProfileService
+from app.services.profile_service import ProfileService
 from app.services.session_service import SessionService
 from app.services.training import TrainingService
 
@@ -30,3 +32,5 @@ class AppContext:
     snapshots: ScanSnapshotService  # stage 04: immutable scan snapshots
     training: TrainingService  # stage 05: learning mode scenarios and attempts
     sessions: SessionService  # stage 08: diagnostic sessions, workflow, test plans
+    profiles_lib: ProfileService  # stage 09: vehicle profiles
+    profiles_lib: ProfileService  # stage 09: vehicle profiles

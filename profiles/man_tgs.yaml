@@ -1,0 +1,125 @@
+# TruckDiag Pro vehicle profile (stage 09). Data only (safe YAML, no code).
+# No invented OEM data: facts marked requires_oem_verification must be confirmed with the OEM wiring
+# diagram / service documentation. Schema: app/profiles/schema.py. See docs/profiles.md.
+schema_version: 1
+key: man_tgs
+brand: MAN
+model_family: TGS
+supported_years: ''
+engine_families: []
+gearbox_families: []
+selection:
+  vin_patterns: []
+  makes:
+  - MAN
+  model_keywords:
+  - tgs
+ecus:
+- name_en: 'Engine #1'
+  name_fr: Moteur n° 1
+  expected_sa:
+    value: 0
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: engine
+  optional: false
+- name_en: 'Transmission #1'
+  name_fr: Boîte de vitesses n° 1
+  expected_sa:
+    value: 3
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: transmission
+  optional: true
+- name_en: Brakes — system controller (EBS/ABS)
+  name_fr: Freins — calculateur (EBS/ABS)
+  expected_sa:
+    value: 11
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: brakes
+  optional: false
+- name_en: 'Instrument cluster #1'
+  name_fr: Combiné d'instruments n° 1
+  expected_sa:
+    value: 23
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: instrument_cluster
+  optional: false
+- name_en: Body controller / VECU
+  name_fr: Contrôleur de carrosserie / VECU
+  expected_sa:
+    value: 33
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: body
+  optional: false
+connector:
+  connector_id:
+    value: null
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  location:
+    value: Verify with the OEM wiring diagram (commonly near the driver's seat / dashboard).
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  primary_channel:
+    value: Primary J1939 CAN — verify pins and channel with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  secondary_channels:
+    value: Possible second CAN channel — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  typical_bitrate:
+    value: null
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  adapter_cable_ids:
+    value: []
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  ignition_requirement:
+    value: Ignition position for diagnosis — verify with the service manual.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  safety_notes:
+  - safety.pins_ab_battery
+  - safety.wrong_wiring
+  oem_differences:
+    value: OEM-specific differences — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+can_topology:
+  buses:
+    value: CAN bus layout — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  bitrates:
+    value: Bus bitrates — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  gateway_notes:
+    value: Gateway / firewall between buses — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+live_parameters:
+- engine_speed
+- engine_torque
+- vehicle_speed
+- coolant_temp
+- oil_pressure
+- fuel_delivery_pressure
+fault_references: []
+safety_notes:
+- safety.secure_vehicle
+- safety.tilt_cab
+workflows: []
+documentation_references:
+- OEM service documentation and wiring diagram (owner to add references).

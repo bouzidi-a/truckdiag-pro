@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication
 
 from app import APP_NAME, __version__
 from app.core import paths
+from app.profiles.loader import ProfileLibrary
 from app.core.config import load_settings
 from app.core.context import AppContext
 from app.core.logging_setup import setup_logging
@@ -19,6 +20,7 @@ from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
 from app.services.knowledge_base import KnowledgeBase
 from app.services.scan_snapshots import ScanSnapshotService
+from app.services.profile_service import ProfileService
 from app.services.session_service import SessionService
 from app.services.training import TrainingService
 from app.services.db import Database
@@ -45,6 +47,7 @@ def create_context() -> AppContext:
     knowledge.load_seed()
     connection = ConnectionManager(audit, db, data)
     snapshots = ScanSnapshotService(db, audit)
+    profile_library = ProfileLibrary(data)
     return AppContext(
         data_dir=data,
         settings_path=settings_file,
@@ -58,6 +61,7 @@ def create_context() -> AppContext:
         snapshots=snapshots,
         training=TrainingService(connection, db, audit),
         sessions=SessionService(db, audit, snapshots),
+        profiles_lib=ProfileService(db, audit, profile_library),
     )
 
 

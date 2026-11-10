@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.9.0] — Stage 08 vehicle sessions and guided workflow — awaiting owner review
+## [0.9.0] — Stage 08 vehicle sessions and guided workflow — validated 2026-11-10
 
 ### Decisions (owner, 2026-11-10)
 - The guided workflow is **strict**: steps are done in order, none skipped.

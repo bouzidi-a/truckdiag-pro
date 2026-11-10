@@ -64,6 +64,7 @@ class FaultGuidance(Base):
     source: Mapped[str] = mapped_column(Text)
     verification_status: Mapped[str] = mapped_column(String(40))
     seed_version: Mapped[int | None] = mapped_column(Integer)
+    profile_key: Mapped[str | None] = mapped_column(String(80), index=True)  # stage 09: brand-specific rows
 
 
 class UserNote(Base):

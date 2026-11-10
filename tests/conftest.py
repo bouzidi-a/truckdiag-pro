@@ -19,6 +19,8 @@ from app.services.scan_snapshots import ScanSnapshotService  # noqa: E402
 from app.services.session_service import SessionService  # noqa: E402
 from app.services.training import TrainingService  # noqa: E402
 from app.services.db import Database  # noqa: E402
+from app.profiles.loader import ProfileLibrary  # noqa: E402
+from app.services.profile_service import ProfileService  # noqa: E402
 
 
 @pytest.fixture
@@ -61,6 +63,7 @@ def context(
 ) -> AppContext:
     connection = ConnectionManager(audit, db, data_dir)
     snapshots = ScanSnapshotService(db, audit)
+    profile_library = ProfileLibrary(data_dir)
     return AppContext(
         data_dir=data_dir,
         settings_path=paths.settings_path(data_dir),
@@ -74,6 +77,7 @@ def context(
         snapshots=snapshots,
         training=TrainingService(connection, db, audit),
         sessions=SessionService(db, audit, snapshots),
+        profiles_lib=ProfileService(db, audit, profile_library),
     )
 
 

@@ -1,0 +1,232 @@
+# TruckDiag Pro vehicle profile (stage 09). Data only (safe YAML, no code).
+# No invented OEM data: facts marked requires_oem_verification must be confirmed with the OEM wiring
+# diagram / service documentation. Schema: app/profiles/schema.py. See docs/profiles.md.
+schema_version: 1
+key: renault_premium_lander
+brand: Renault
+model_family: Premium Lander
+supported_years: 2006–2013
+engine_families:
+- value: DXi 11
+  source: No verified source yet — verify with the OEM wiring diagram / service documentation
+  verification: requires_oem_verification
+- value: DXi 13
+  source: No verified source yet — verify with the OEM wiring diagram / service documentation
+  verification: requires_oem_verification
+gearbox_families: []
+selection:
+  vin_patterns: []
+  makes:
+  - Renault
+  model_keywords:
+  - premium
+  - lander
+ecus:
+- name_en: 'Engine #1'
+  name_fr: Moteur n° 1
+  expected_sa:
+    value: 0
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: engine
+  optional: false
+- name_en: 'Transmission #1'
+  name_fr: Boîte de vitesses n° 1
+  expected_sa:
+    value: 3
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: transmission
+  optional: true
+- name_en: Brakes — system controller (EBS/ABS)
+  name_fr: Freins — calculateur (EBS/ABS)
+  expected_sa:
+    value: 11
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: brakes
+  optional: false
+- name_en: 'Instrument cluster #1'
+  name_fr: Combiné d'instruments n° 1
+  expected_sa:
+    value: 23
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: instrument_cluster
+  optional: false
+- name_en: Body controller / VECU
+  name_fr: Contrôleur de carrosserie / VECU
+  expected_sa:
+    value: 33
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: body
+  optional: false
+- name_en: Retarder — driveline
+  name_fr: Ralentisseur — transmission
+  expected_sa:
+    value: 16
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: retarder
+  optional: true
+- name_en: Air-production management
+  name_fr: Gestion de la production d'air
+  expected_sa:
+    value: null
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: air_system
+  optional: true
+- name_en: Suspension / ECAS
+  name_fr: Suspension / ECAS
+  expected_sa:
+    value: null
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: suspension
+  optional: true
+- name_en: Aftertreatment (SCR) controller
+  name_fr: Calculateur de post-traitement (SCR)
+  expected_sa:
+    value: 61
+    source: SAE J1939 base document, preferred addresses (industry groups 0 and 1); confirm the vehicle actually uses this
+      address
+    verification: requires_oem_verification
+  function: aftertreatment
+  optional: true
+connector:
+  connector_id:
+    value: null
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  location:
+    value: Verify with the OEM wiring diagram (commonly near the driver's seat / dashboard).
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  primary_channel:
+    value: Primary J1939 CAN — verify pins and channel with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  secondary_channels:
+    value: Possible second CAN channel — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  typical_bitrate:
+    value: null
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  adapter_cable_ids:
+    value: []
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  ignition_requirement:
+    value: Ignition position for diagnosis — verify with the service manual.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  safety_notes:
+  - safety.pins_ab_battery
+  - safety.wrong_wiring
+  oem_differences:
+    value: OEM-specific differences — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+can_topology:
+  buses:
+    value: CAN bus layout — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  bitrates:
+    value: Bus bitrates — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+  gateway_notes:
+    value: Gateway / firewall between buses — verify with the OEM wiring diagram.
+    source: No verified source yet — verify with the OEM wiring diagram / service documentation
+    verification: requires_oem_verification
+live_parameters:
+- engine_speed
+- engine_torque
+- vehicle_speed
+- coolant_temp
+- oil_pressure
+- fuel_delivery_pressure
+- fuel_rate
+- intake_manifold_pressure
+- exhaust_temp
+- battery_potential
+- ambient_temp
+- air_pressure
+- air_pressure_2
+- wheel_speed
+fault_references: []
+safety_notes:
+- safety.secure_vehicle
+- safety.tilt_cab
+workflows:
+- key: low_power
+  name_en: Low power / lack of power
+  name_fr: Manque de puissance
+  safety_notes: []
+  source: General heavy-truck diagnostic practice (not OEM-specific); confirm steps against the service manual
+  verification: workshop_experience
+  checks_en:
+  - Read active and previous fault codes and note the lamps.
+  - Check boost (intake manifold) pressure against engine speed and load.
+  - Check fuel delivery pressure and fuel rate.
+  - Check exhaust gas temperature and look for aftertreatment-related derate.
+  - Inspect charge-air hoses, air filter and turbo actuator operation.
+  - Compare live values with the dashboard and a mechanical gauge where possible.
+  checks_fr:
+  - Lire les défauts actifs et précédents et noter les voyants.
+  - Contrôler la pression de suralimentation selon le régime et la charge.
+  - Contrôler la pression d'alimentation en carburant et le débit.
+  - Contrôler la température des gaz d'échappement et rechercher un bridage lié au post-traitement.
+  - Inspecter les durites d'air de suralimentation, le filtre à air et l'actionneur du turbo.
+  - Comparer les valeurs en direct avec le tableau de bord et un manomètre mécanique si possible.
+- key: no_start
+  name_en: No start / hard start
+  name_fr: Pas de démarrage / démarrage difficile
+  safety_notes:
+  - safety.secure_vehicle
+  source: General heavy-truck diagnostic practice (not OEM-specific); confirm steps against the service manual
+  verification: workshop_experience
+  checks_en:
+  - Measure battery voltage at the batteries with a multimeter.
+  - Check that ECUs appear on the bus with the ignition on.
+  - Read fault codes for immobiliser, fuel, crank/cam sensor and starting system.
+  - Check the main grounds and the battery main switch.
+  - Check fuel supply and priming as the manufacturer describes.
+  checks_fr:
+  - Mesurer la tension aux bornes des batteries au multimètre.
+  - Vérifier que les calculateurs apparaissent sur le bus contact mis.
+  - 'Lire les défauts : antidémarrage, carburant, capteur vilebrequin/arbre à cames, démarrage.'
+  - Contrôler les masses principales et le coupe-batterie.
+  - Contrôler l'alimentation et l'amorçage du carburant selon la méthode du constructeur.
+- key: air_pressure
+  name_en: Air pressure builds up slowly / low air
+  name_fr: Montée en pression d'air lente / pression basse
+  safety_notes:
+  - safety.air_system
+  source: General heavy-truck diagnostic practice (not OEM-specific); confirm steps against the service manual
+  verification: workshop_experience
+  checks_en:
+  - Note the time to build up to the governor cut-out pressure and compare with the specification.
+  - Listen for leaks with the engine off and the system pressurised.
+  - Check compressor, governor/unloader and air dryer operation.
+  - Check the air-pressure live values on both circuits.
+  checks_fr:
+  - Noter le temps de montée jusqu'à la pression de coupure du régulateur et comparer à la spécification.
+  - Rechercher les fuites moteur arrêté, circuit sous pression.
+  - Contrôler le compresseur, le régulateur/déchargeur et le dessiccateur.
+  - Contrôler les valeurs de pression d'air en direct sur les deux circuits.
+documentation_references:
+- OEM service documentation and wiring diagram (owner to add references).

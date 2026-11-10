@@ -3,6 +3,32 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.10.0] — Stage 09 vehicle profiles — awaiting owner review
+
+### Decisions (owner, 2026-11-10)
+- Profiles are YAML (safe loader) validated by Pydantic v2.
+- The owner supplies and verifies OEM facts. Shipped profiles contain **no invented OEM data**: only standard
+  facts (SAE J1939 preferred addresses, generic live parameters) are `verified`; every OEM-specific fact ships as
+  `requires_oem_verification` for the owner to confirm (this is the project's most important review).
+
+### Added
+- Vehicle-profile schema (`app/profiles/schema.py`): brand, model family, selection rules (make / model / VIN
+  regex), expected ECUs, a connector section, CAN topology, common live parameters, brand workflows,
+  documentation references. **Every OEM fact carries a `source` and a `verification` state** (`verified` /
+  `workshop_experience` / `requires_oem_verification`); a profile with unverified facts is flagged.
+- Four shipped profiles in `profiles/`: `renault_premium_lander.yaml` (complete example — DXi 11/13, nine ECUs,
+  low-power / no-start / air-pressure workflows) and `man_tga` / `man_tgs` / `volvo_fh` skeletons. Everything
+  OEM-specific ships as "verify with OEM wiring diagram".
+- Loader with clear errors (file + location), a profile library (user copies in the data folder override shipped
+  ones), a matcher (suggest from make / model / VIN; the user confirms), and a CLI
+  `python -m app.profiles validate <file>`.
+- Vehicle profile tab: browse each profile with a verification badge on every fact; reload; open the YAML; shows
+  expected-vs-found ECUs when connected. The vehicle dialog suggests a profile from make / model / VIN.
+- Database migration `0010`: `vehicle_profiles` cache (stable ids), `vehicles.profile_id`,
+  `fault_guidance.profile_key`.
+- `docs/profiles.md`: how to write and extend a profile, and how to confirm facts.
+- Tests: 381 in total; a test fails if any shipped profile has a fact without a source or verification.
+
 ## [0.9.0] — Stage 08 vehicle sessions and guided workflow — validated 2026-11-10
 
 ### Decisions (owner, 2026-11-10)

@@ -38,6 +38,7 @@ from app.i18n import current_language, tr
 from app.services.connection import ConnectionManager
 from app.services.knowledge_base import KnowledgeBase
 from app.services.scan_compare import ScanComparison, compare_snapshots
+from app.services.profile_service import ProfileService
 from app.services.session_service import SessionData, SessionError, SessionService
 
 OUTCOME_COLORS = {"pass": "#067647", "fail": "#b42318", "inconclusive": "#b54708", "": ""}
@@ -50,12 +51,14 @@ class TestPlanTab(QWidget):
         service: SessionService,
         manager: ConnectionManager,
         knowledge: KnowledgeBase,
+        profiles: "ProfileService | None" = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.service = service
         self.manager = manager
         self.knowledge = knowledge
+        self.profiles = profiles
         self.session_id: int | None = None
         self.run_dialog: Callable[[QDialog], bool] = lambda d: d.exec() == QDialog.DialogCode.Accepted
         self.inform: Callable[[str, str], None] = lambda title, text: QMessageBox.information(self, title, text)
@@ -211,7 +214,7 @@ class TestPlanTab(QWidget):
         self.refresh()
 
     def new_vehicle(self):
-        dialog = VehicleDialog(self.service, vin_from_bus=self._vin_from_bus, parent=self)
+        dialog = VehicleDialog(self.service, vin_from_bus=self._vin_from_bus, profiles=self.profiles, parent=self)
         if self.run_dialog(dialog) and dialog.result_vehicle is not None:
             return dialog.result_vehicle
         return None

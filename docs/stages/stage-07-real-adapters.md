@@ -10,6 +10,12 @@ an earlier real-truck test) · Read first: `CLAUDE.md`, spec §2, §11.
   Kvaser, Vector); the transmit guard blocks everything in any case. **No read requests** in this stage: DM2 and
   ECU identification appear only if the truck broadcasts them. The checklist rows that need read requests are
   marked "later (read requests not enabled)".
+- **Resolved 2026-11-10 — real-truck test moved to the end:** the owner has no truck and no adapter / cable yet.
+  Stage 07 is approved on the simulator and the mocked-driver tests; the real-truck checklist
+  (`docs/hardware-test-checklist.md`) becomes the **final acceptance step of stage 13**.
+- **Resolved 2026-11-10 — stricter rule:** on a real vehicle only adapters with **hardware listen-only** (PCAN,
+  Kvaser, Vector) may be used; CANable (slcan / candleLight) and SocketCAN are refused (two independent
+  protections, never one).
 
 ## Goal
 Connect the app to a real truck through real adapters on Windows 11, safely, and prove that stages 01–06 work on

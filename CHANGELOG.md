@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.8.0] — Stage 07 real CAN adapters — awaiting owner review (needs a real-truck test)
+## [0.8.0] — Stage 07 real CAN adapters — validated 2026-11-10 (simulator + mocked drivers; truck test moved to stage 13)
 
 ### Decisions (owner, 2026-11-03)
 - D11: PEAK PCAN-USB first, tested on a real truck in the workshop; Kvaser, Vector, CANable (slcan,
@@ -30,8 +30,11 @@ All notable changes to TruckDiag Pro are listed here, one section per stage
 - New dependency: `pyserial` 3.5 (BSD) for CANable slcan.
 - Tests: 356 in total, real adapters tested with a fake python-can bus (no hardware needed).
 
-### Not done in this stage (needs the owner)
-- The real-truck checklist; regression tests from real captured frames come after the first capture.
+### Changed (owner, 2026-11-10)
+- On real vehicles only adapters with hardware listen-only (PCAN, Kvaser, Vector) are allowed: CANable (slcan /
+  candleLight) and SocketCAN are refused and shown as "not allowed on real trucks".
+- The real-truck checklist moves to stage 13 (no truck or adapter available yet). `docs/hardware-setup.md` now
+  recommends the PCAN-USB opto-decoupled and PEAK's J1939 Type 2 cable.
 
 ## [0.7.0] — Stage 06 live data — validated 2026-11-03
 

@@ -819,5 +819,7 @@
   "log.real_adapter_notice_acknowledged": "Avertissement vrai adaptateur confirmé",
   "log.real_adapter_notice_declined": "Avertissement vrai adaptateur refusé",
   "log.capture_bundle_saved": "Capture enregistrée",
-  "log.wizard_device_selected": "Appareil adaptateur choisi"
+  "log.wizard_device_selected": "Appareil adaptateur choisi",
+  "wizard.interface.refused_no_hw": "{name} — interdit sur un vrai camion : n'impose pas l'écoute seule au niveau matériel",
+  "log.connect_refused_no_hardware_listen_only": "Connexion refusée (pas d'écoute seule matérielle)"
 }

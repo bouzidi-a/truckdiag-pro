@@ -2,12 +2,31 @@
 
 TruckDiag Pro only **listens** to the truck (owner decision D9): it never sends anything. With the adapters that
 support it (PEAK PCAN, Kvaser, Vector) the adapter itself is opened in its **hardware listen-only mode**, so it
-cannot send even by mistake. Other adapters are marked "listen-only by the application only": the app still sends
-nothing, but bitrate auto-detect is switched off for them.
+cannot send even by mistake. Adapters without that mode (CANable, SocketCAN) are **refused on real trucks**
+(owner decision 2026-11-10): the app wants two independent protections — the adapter's hardware listen-only and
+its own transmit guard — never only one.
 
 The app never downloads or installs drivers. Install them yourself from the vendor's website, then restart
 TruckDiag Pro. If an adapter is missing from the "Connect to Truck" wizard, the wizard says why (driver not
 installed, 32/64-bit mismatch, no device plugged in).
+
+## What to buy (recommendation, 2026-11-10)
+
+The safest choice for a first real-truck connection:
+
+| Item | Why |
+|---|---|
+| **PEAK PCAN-USB opto-decoupled** (part IPEH-002022) | Hardware listen-only mode, and the CAN side is galvanically isolated from the PC (rated 500 V), so a ground problem on the truck cannot reach the laptop. |
+| **PEAK PCAN-Cable J1939 Type 2** (part IPEK-003019), or an equivalent Deutsch 9-pin → DB9 cable | Made for PCAN. PEAK's own cable only carries CAN High, CAN Low and the shield — no battery +, no ground — so 24 V can never reach the adapter. |
+
+Before the first real connection, check the cable's pinout sheet. A cable that does not carry ground (like the
+PEAK cable) needs its own cable preset in the app: add it from the cable's datasheet (the app checks every
+mapping). The 9-pin Deutsch only fits trucks that have that socket — European Renault / MAN / Volvo trucks often
+have a 16-pin socket instead; look first (checklist row 1).
+
+**Not allowed on real trucks:** CANable (slcan or candleLight) and other adapters that cannot enforce listen-only
+in hardware. The app refuses them (owner decision 2026-11-10); they remain usable only for bench experiments by
+changing the code, never by a setting.
 
 ## 1. PEAK PCAN-USB (first-class, owner decision D11)
 
@@ -29,7 +48,7 @@ Install "Kvaser Drivers for Windows" (kvaser.com → Downloads). The app uses CA
 Install the Vector driver setup and the **XL Driver Library** (vector.com → Downloads). Assign the channels to the
 application name **TruckDiagPro** in the "Vector Hardware Config" tool. The app opens them with `listen_only`.
 
-## 4. CANable (best-effort)
+## 4. CANable (best-effort — refused on real trucks, see above)
 
 A CANable can run two different firmwares:
 

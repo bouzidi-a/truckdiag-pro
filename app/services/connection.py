@@ -45,6 +45,11 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+#: Owner decision 2026-11-10: on a real truck, only adapters that enforce listen-only **in hardware** may be
+#: used (PCAN, Kvaser, Vector). Adapters that cannot (CANable slcan / candleLight, SocketCAN) are refused, even
+#: though the transmit guard would still block every frame: two independent protections, never one.
+REQUIRE_HARDWARE_LISTEN_ONLY = True
+
 CAN_LOG_DIR = "can_logs"
 
 
@@ -232,6 +237,13 @@ class ConnectionManager:
                 )
                 raise ConnectionStateError(
                     f"Unsafe cable mapping; connection refused ({', '.join(finding_codes)})"
+                )
+            if REQUIRE_HARDWARE_LISTEN_ONLY and not interface.is_simulation \
+                    and not interface.capabilities.supports_listen_only:
+                self.audit.record(AuditCategory.SAFETY, "connect_refused_no_hardware_listen_only",
+                                  {"interface": interface_key, "device": getattr(interface, "device", device)})
+                raise InterfaceError(
+                    f"{interface.name} cannot enforce listen-only in hardware: refused on real vehicles"
                 )
             self.require_oem_pin_acknowledgement(
                 setup,

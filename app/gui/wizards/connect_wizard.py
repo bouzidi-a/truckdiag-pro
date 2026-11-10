@@ -289,11 +289,15 @@ class InterfacePage(_Page):
             if status.backend not in keys:
                 continue
             name = registry.get(status.backend).display_name
-            if status.devices:
-                hardware = registry.get(status.backend).factory().capabilities.supports_listen_only
-                suffix = tr("wizard.interface.hw_listen_only") if hardware else tr("wizard.interface.guard_only")
+            hardware = registry.get(status.backend).factory().capabilities.supports_listen_only
+            if status.devices and not hardware:
+                # Owner decision 2026-11-10: real adapters without hardware listen-only are not allowed.
                 for device in status.devices:
-                    self._item(f"{device.label} — {suffix}", (status.backend, device.device))
+                    self._disabled(tr("wizard.interface.refused_no_hw", name=device.label))
+            elif status.devices:
+                for device in status.devices:
+                    self._item(f"{device.label} — {tr('wizard.interface.hw_listen_only')}",
+                               (status.backend, device.device))
             else:
                 reason = status.reason.value if status.reason else "no_device"
                 self._disabled(tr("wizard.interface.unavailable", name=name, reason=tr(f"detect.{reason}")))

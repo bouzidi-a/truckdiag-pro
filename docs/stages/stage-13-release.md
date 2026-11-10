@@ -37,6 +37,12 @@ on a clean Windows 11 PC.
 - Release checklist `docs/release-checklist.md` and a clean-machine install test (Windows 11 VM or spare PC).
 - Tag `v1.0.0` after owner approval.
 
+- **Real-truck acceptance test (moved here from stage 07, owner decision 2026-11-10)**: once the owner has the
+  adapter and cable, fill `docs/hardware-test-checklist.md` on at least one truck (ideally a Renault Premium
+  Lander and one MAN or Volvo): which diagnostic connector the truck really has (answers D17), cable used,
+  wizard and connector-test results, ECUs, DM1, live values vs gauges, disconnect/reconnect, 30-minute recording.
+  Fix any decoding issue found, with a regression test from the (anonymised) capture. Listen-only throughout.
+
 ## Scope out
 - New features. Any change to safety behaviour. Auto-update (roadmap).
 

@@ -297,3 +297,29 @@ def test_capture_bundle_contents_and_vin_redaction(qtbot, context, tmp_path):
         assert "WMA12345678901234" not in bundle.read("audit.json").decode("utf-8")
         info = json.loads(bundle.read("app_info.json"))
         assert info["connection"]["simulation"] is True and len(info["adapters"]) == len(BACKENDS)
+
+
+def test_adapters_without_hardware_listen_only_are_refused_on_real_vehicles(manager, audit):
+    """Owner decision 2026-11-10: two independent protections (hardware listen-only + transmit guard), never one."""
+    manager.detector = FakeDetector([BackendStatus("slcan", True, None, "", (DetectedDevice("slcan", "COM5", "CANable (slcan) · COM5"),))])
+    with pytest.raises(InterfaceError, match="cannot enforce listen-only in hardware"):
+        manager.connect("slcan", 250_000, start_thread=False)
+    assert not manager.is_connected and FakeBus.opened == []  # the device was never even opened
+    refused = audit.recent(category="safety")[0]
+    assert refused.action == "connect_refused_no_hardware_listen_only" and refused.details["device"] == "COM5"
+
+
+def test_wizard_shows_canable_as_not_allowed(qtbot, context):
+    from app.gui.main_window import MainWindow
+
+    context.connection.detector = FakeDetector([
+        BackendStatus("slcan", True, None, "", (DetectedDevice("slcan", "COM5", "CANable (slcan) · COM5"),))])
+    window = MainWindow(context)
+    qtbot.addWidget(window)
+    wizard = window.tab_widgets["connection"].create_wizard()
+    qtbot.addWidget(wizard)
+    page = wizard.interface_page
+    items = [page.list.item(i) for i in range(page.list.count())]
+    canable = next(item for item in items if "COM5" in item.text())
+    assert "not allowed on real trucks" in canable.text()
+    assert canable.data(256) is None  # not selectable

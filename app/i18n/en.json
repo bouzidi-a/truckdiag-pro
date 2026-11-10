@@ -819,5 +819,7 @@
   "log.real_adapter_notice_acknowledged": "Real-adapter safety notice acknowledged",
   "log.real_adapter_notice_declined": "Real-adapter safety notice declined",
   "log.capture_bundle_saved": "Capture bundle saved",
-  "log.wizard_device_selected": "Adapter device selected"
+  "log.wizard_device_selected": "Adapter device selected",
+  "wizard.interface.refused_no_hw": "{name} — not allowed on real trucks: cannot enforce listen-only in hardware",
+  "log.connect_refused_no_hardware_listen_only": "Connection refused (no hardware listen-only)"
 }

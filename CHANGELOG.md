@@ -3,6 +3,30 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.9.0] — Stage 08 vehicle sessions and guided workflow — awaiting owner review
+
+### Decisions (owner, 2026-11-10)
+- The guided workflow is **strict**: steps are done in order, none skipped.
+- Technicians are a simple local name list (no passwords).
+- Each session stores the customer name and phone and the vehicle registration.
+
+### Added
+- Vehicles (VIN validated to 17 characters; a wrong North-American check digit is a warning, not an error, since
+  European VINs often have none; VIN can be read from the bus with confirmation), technicians, and diagnostic
+  sessions (one per vehicle visit: customer, complaint, lamps, driving/fault/ambient conditions, odometer).
+- Guided workflow in strict order (13 steps, pre-scan → … → ready for report). Each step records result, notes,
+  who and when. Safety gates: the full-system-scan step saves the session's **original** scan and nothing clears
+  fault memory before it (CLAUDE.md); the post-repair-scan step saves a second snapshot.
+- Scan comparison: new / cleared / still-present DTCs between the original and post-repair scans (DM1 and DM2).
+- Test plan per session: steps built from the active faults' guidance or typed in, each with an outcome
+  (pass / fail / inconclusive).
+- Generic measurements with pass/fail by expected range; repairs with parts and time.
+- Test plan tab rebuilt as the full session workspace (session picker, workflow stepper, test plan, measurements,
+  repairs, before/after), in English and French.
+- Database migration `0009`: vehicles, technicians, diagnostic_sessions, workflow_steps, test_plans, test_steps,
+  measurements, repairs. Training and real sessions are kept apart (the flag is set at creation and never changed).
+- Tests: 370 in total.
+
 ## [0.8.0] — Stage 07 real CAN adapters — validated 2026-11-10 (simulator + mocked drivers; truck test moved to stage 13)
 
 ### Decisions (owner, 2026-11-03)

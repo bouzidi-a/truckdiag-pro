@@ -4,9 +4,10 @@ Branch: `stage/08-sessions-workflow` · Depends on: stage 07 · Read first: `CLA
 report needs), §11, §14.
 
 ## Open decisions
-- Whether the workflow is strict (steps must be done in order) or advisory (steps can be skipped with a reason).
-  Default: **advisory**, except the safety-critical rules below, which are strict.
-- Technician accounts: default **simple technician name list** (no passwords; local app).
+- **Resolved 2026-11-10:** the workflow is **strict** — steps are done in order, none skipped. The safety rules
+  below are strict as well.
+- **Resolved 2026-11-10:** technicians are a **simple name list** (no passwords).
+- **Resolved 2026-11-10:** each session stores the **customer name and phone** and the vehicle **registration**.
 
 ## Goal
 Turn the tools from stages 01–07 into a real workshop job: one diagnostic session per vehicle visit, with

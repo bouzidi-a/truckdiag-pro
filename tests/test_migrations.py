@@ -12,7 +12,7 @@ def _tables(db: Database) -> set[str]:
 
 
 def test_upgrade_to_head_creates_tables(db):
-    assert db.current_revision() == db.head_revision() == "0008"
+    assert db.current_revision() == db.head_revision() == "0009"
     assert {
         "app_meta", "audit_logs", "can_logs", "ecus", "dtc_readings", "fmi_definitions",
         "spn_definitions", "fault_guidance", "user_notes", "scan_snapshots",
@@ -26,7 +26,7 @@ def test_downgrade_to_base_and_upgrade_again(db):
     assert db.current_revision() is None
     assert not {"app_meta", "audit_logs", "can_logs", "ecus", "dtc_readings"} & _tables(db)
     db.migrate()
-    assert db.current_revision() == "0008"
+    assert db.current_revision() == "0009"
 
 
 def test_models_match_migrations(db):
@@ -45,7 +45,7 @@ def test_ensure_app_meta_creates_one_row(db):
     first = db.ensure_app_meta()
     second = db.ensure_app_meta()
     assert first.id == second.id
-    assert first.schema_version == "0008"
+    assert first.schema_version == "0009"
     with db.session() as session:
         assert session.query(AppMeta).count() == 1
 
@@ -54,7 +54,7 @@ def test_database_in_path_with_spaces(tmp_path):
     database = Database(tmp_path / "folder with spaces" / paths.DATABASE_FILE)
     try:
         database.migrate()
-        assert database.current_revision() == "0008"
+        assert database.current_revision() == "0009"
     finally:
         database.dispose()
 
@@ -123,5 +123,16 @@ def test_stage_06_migration_round_trip(db):
 def test_stage_07_migration_round_trip(db):
     db.downgrade("0007")
     assert "device" not in {c["name"] for c in inspect(db.engine).get_columns("connection_profiles")}
-    db.migrate("0008")
+    db.migrate("0009")
     assert "device" in {c["name"] for c in inspect(db.engine).get_columns("connection_profiles")}
+
+
+def test_stage_08_migration_round_trip(db):
+    db.downgrade("0008")
+    assert not {"vehicles", "diagnostic_sessions", "workflow_steps", "test_plans", "test_steps", "measurements",
+                "repairs", "technicians"} & _tables(db)
+    db.migrate("0009")
+    assert {"ix_diagnostic_sessions_vehicle_id", "ix_diagnostic_sessions_started_at"} <= {
+        ix["name"] for ix in inspect(db.engine).get_indexes("diagnostic_sessions")
+    }
+    assert "ix_vehicles_vin" in {ix["name"] for ix in inspect(db.engine).get_indexes("vehicles")}

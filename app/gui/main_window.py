@@ -35,6 +35,7 @@ from app.gui.tabs.dashboard_tab import DashboardTab
 from app.gui.tabs.fault_codes_tab import FaultCodesTab
 from app.gui.tabs.graphs_tab import GraphsTab
 from app.gui.tabs.live_data_tab import LiveDataTab
+from app.gui.tabs.test_plan_tab import TestPlanTab
 from app.gui.tabs.learning_tab import LearningTab
 from app.gui.tabs.placeholder_tab import PlaceholderTab
 from app.gui.tabs.settings_tab import SettingsTab
@@ -111,6 +112,8 @@ class MainWindow(QMainWindow):
                                      lambda: self.context.settings.stale_timeout_s)
             elif key == "graphs":
                 widget = GraphsTab(self.hub, context.audit)
+            elif key == "test_plan":
+                widget = TestPlanTab(context.sessions, context.connection, context.knowledge)
             elif key == "fault_codes":
                 widget = FaultCodesTab(
                     context.connection, context.knowledge, context.snapshots, lambda: self.context.settings

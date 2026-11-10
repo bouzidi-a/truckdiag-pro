@@ -16,6 +16,7 @@ from app.services.connection import ConnectionManager  # noqa: E402
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog  # noqa: E402
 from app.services.knowledge_base import KnowledgeBase  # noqa: E402
 from app.services.scan_snapshots import ScanSnapshotService  # noqa: E402
+from app.services.session_service import SessionService  # noqa: E402
 from app.services.training import TrainingService  # noqa: E402
 from app.services.db import Database  # noqa: E402
 
@@ -59,6 +60,7 @@ def context(
     data_dir: Path, db: Database, audit: AuditService, catalog: ConnectorCatalog, knowledge: KnowledgeBase
 ) -> AppContext:
     connection = ConnectionManager(audit, db, data_dir)
+    snapshots = ScanSnapshotService(db, audit)
     return AppContext(
         data_dir=data_dir,
         settings_path=paths.settings_path(data_dir),
@@ -69,8 +71,9 @@ def context(
         catalog=catalog,
         profiles=ConnectionProfiles(db, audit),
         knowledge=knowledge,
-        snapshots=ScanSnapshotService(db, audit),
+        snapshots=snapshots,
         training=TrainingService(connection, db, audit),
+        sessions=SessionService(db, audit, snapshots),
     )
 
 

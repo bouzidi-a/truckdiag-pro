@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.10.0] — Stage 09 vehicle profiles — awaiting owner review
+## [0.10.0] — Stage 09 vehicle profiles — validated 2026-11-10
 
 ### Decisions (owner, 2026-11-10)
 - Profiles are YAML (safe loader) validated by Pydantic v2.

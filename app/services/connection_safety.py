@@ -57,6 +57,7 @@ class ConnectionSafety:
         bus_state: BusState | None = None,
         electrical_fault: bool = False,
         voltage_codes: Iterable[str] = (),
+        hardware_listen_only: bool | None = None,
     ) -> list[SafetyWarning]:
         """Current warnings. New ones are audited; new "danger" ones are also put in ``new_dangers``."""
         warnings: list[SafetyWarning] = []
@@ -77,6 +78,8 @@ class ConnectionSafety:
             )
         for code in voltage_codes:
             warnings.append(SafetyWarning(code, _VOLTAGE_SEVERITY[code], f"safety.{code}"))
+        if hardware_listen_only is False:  # stage 07: a real adapter that cannot enforce listen-only itself
+            warnings.append(SafetyWarning("no_hardware_listen_only", Severity.WARNING, "safety.no_hardware_listen_only"))
 
         current = {w.code: w for w in warnings}
         self.new_dangers = []

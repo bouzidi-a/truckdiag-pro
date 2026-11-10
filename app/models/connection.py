@@ -59,6 +59,7 @@ class ConnectionProfile(Base):
     bitrate: Mapped[int] = mapped_column(Integer)
     termination: Mapped[bool] = mapped_column(Boolean, default=False)
     notes: Mapped[str] = mapped_column(Text, default="")
+    device: Mapped[str | None] = mapped_column(String(80))  # stage 07: real adapter channel
     created_at: Mapped[datetime] = mapped_column(DateTime)  # UTC
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime)  # UTC
 

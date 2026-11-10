@@ -28,6 +28,8 @@ from app.communication.connectors.validation import CableReport, validate_cable
 from app.communication.interface import DEFAULT_CHANNEL, BusState, HardwareInterface, InterfaceError
 from app.communication.raw_logger import RawCanLogger
 from app.communication.registry import InterfaceRegistry, default_registry
+from app.communication.adapters.base import PythonCanInterface
+from app.communication.detect import Detector
 from app.communication.simulated import SimulatedInterface
 from app.communication.transmit_guard import TransmitGuard
 from app.models.can_log import CanLog
@@ -85,6 +87,7 @@ class ConnectionInfo:
     channel: str
     is_simulation: bool
     connected_at: datetime
+    device: str | None = None  # stage 07: real adapter channel, e.g. "PCAN_USBBUS1"
 
 
 @dataclass(frozen=True)
@@ -111,6 +114,7 @@ class ConnectionManager:
         self.db = db
         self.data_dir = data_dir
         self.registry = registry or default_registry()
+        self.detector = Detector()  # stage 07: real adapters (drivers, plugged-in devices)
         self.guard = TransmitGuard(audit)
         self._listener_options = listener_options or {}
         self._lock = threading.RLock()
@@ -146,10 +150,12 @@ class ConnectionManager:
         return self._recording_id
 
     def create_interface(
-        self, interface_key: str, channel: str, setup: ConnectionSetup | None = None
+        self, interface_key: str, channel: str, setup: ConnectionSetup | None = None, device: str | None = None
     ) -> tuple[HardwareInterface, CableReport | None]:
         """A new, not yet connected interface, prepared for ``setup`` (also used by bitrate auto-detect)."""
         interface = self.registry.get(interface_key).factory()
+        if isinstance(interface, PythonCanInterface):
+            interface.device = device or self._first_device(interface_key)
         report = setup.report(channel, interface) if setup is not None else None
         if isinstance(interface, SimulatedInterface):
             state = self.simulation or interface.connection
@@ -158,6 +164,13 @@ class ConnectionManager:
             interface.set_connection_state(state)
             interface.set_scenario(self.scenario)
         return interface, report
+
+    def _first_device(self, interface_key: str) -> str:
+        status = self.detector.status(interface_key)
+        if not status.devices:
+            reason = status.reason.value if status.reason else "no_device"
+            raise InterfaceError(f"No {interface_key} device available ({reason}{': ' + status.detail if status.detail else ''})")
+        return status.devices[0].device
 
     def require_oem_pin_acknowledgement(
         self,
@@ -193,11 +206,17 @@ class ConnectionManager:
         channel: str = DEFAULT_CHANNEL,
         start_thread: bool = True,
         setup: ConnectionSetup | None = None,
+        device: str | None = None,
     ):
         with self._lock:
             if self.is_connected:
                 raise ConnectionStateError("Already connected; disconnect first")
-            interface, report = self.create_interface(interface_key, channel, setup)
+            try:
+                interface, report = self.create_interface(interface_key, channel, setup, device)
+            except InterfaceError as exc:
+                self.audit.record(AuditCategory.CONNECTION, "connect_failed",
+                                  {"interface": interface_key, "device": device, "error": str(exc)})
+                raise
             if report is not None and (not report.valid or report.has_danger):
                 finding_codes = [finding.code for finding in report.findings]
                 self.audit.record(
@@ -245,6 +264,7 @@ class ConnectionManager:
                 channel=channel,
                 is_simulation=interface.is_simulation,
                 connected_at=_utc_now(),
+                device=getattr(interface, "device", None),
             )
             self.audit.record(
                 AuditCategory.CONNECTION,
@@ -253,6 +273,7 @@ class ConnectionManager:
                     "interface": interface_key,
                     "connection_id": self.info.connection_id,
                     "interface_name": interface.name,
+                    "device": getattr(interface, "device", None),
                     "bitrate": bitrate,
                     "channel": channel,
                     "simulation": interface.is_simulation,
@@ -328,7 +349,7 @@ class ConnectionManager:
                 {"interface": old.interface_key, "old": old.bitrate, "new": bitrate},
             )
             self.disconnect()
-            return self.connect(old.interface_key, bitrate, old.channel, setup=setup)
+            return self.connect(old.interface_key, bitrate, old.channel, setup=setup, device=old.device)
 
     def change_channel(self, channel: str) -> ConnectionInfo:
         with self._lock:
@@ -341,7 +362,7 @@ class ConnectionManager:
                 {"interface": old.interface_key, "old": old.channel, "new": channel},
             )
             self.disconnect()
-            return self.connect(old.interface_key, old.bitrate, channel, setup=setup)
+            return self.connect(old.interface_key, old.bitrate, channel, setup=setup, device=old.device)
 
     def _on_listener_event(self, event: ListenerEvent) -> None:
         self.audit.record(AuditCategory.CONNECTION, f"bus_{event.kind}", dict(event.details))

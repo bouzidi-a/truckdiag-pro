@@ -194,6 +194,7 @@ class ProfileData:
     termination: bool = False
     notes: str = ""
     last_used_at: datetime | None = None
+    device: str | None = None  # stage 07: real adapter channel
 
 
 def _profile_data(row: ConnectionProfile) -> ProfileData:
@@ -208,6 +209,7 @@ def _profile_data(row: ConnectionProfile) -> ProfileData:
         termination=row.termination,
         notes=row.notes,
         last_used_at=row.last_used_at,
+        device=row.device,
     )
 
 
@@ -236,6 +238,7 @@ class ConnectionProfiles:
             row.bitrate = profile.bitrate
             row.termination = profile.termination
             row.notes = profile.notes
+            row.device = profile.device
             session.flush()
             saved = _profile_data(row)
         self._audit.record(AuditCategory.USER_ACTION, "profile_saved", _audit_details(saved))

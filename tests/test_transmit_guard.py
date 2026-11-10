@@ -59,11 +59,24 @@ def test_no_application_code_puts_frames_on_a_bus():
 
 
 def test_only_simulation_code_opens_python_can_buses():
+    """The simulator, and (stage 07) the one real-adapter base class, which opens buses read-only."""
     root = project_root() / "app"
-    allowed = {root / "simulation" / "vehicle.py", root / "communication" / "simulated.py"}
+    allowed = {root / "simulation" / "vehicle.py", root / "communication" / "simulated.py",
+               root / "communication" / "adapters" / "base.py"}
     offenders = []
     for path in root.rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         if "can.Bus(" in text and path not in allowed:
             offenders.append(str(path.relative_to(root)))
     assert offenders == []
+
+
+def test_real_adapters_have_no_transmit_method_and_ask_for_listen_only():
+    from app.communication.detect import BACKENDS
+
+    for backend in BACKENDS.values():
+        interface = backend.interface_class(device="0")
+        assert not hasattr(interface, "send"), backend.key
+        assert interface.capabilities.supports_listen_only is backend.interface_class.hardware_listen_only
+    hardware = {k for k, b in BACKENDS.items() if b.interface_class.hardware_listen_only}
+    assert hardware == {"pcan", "kvaser", "vector"}  # slcan / gs_usb / socketcan cannot be checked → guard only

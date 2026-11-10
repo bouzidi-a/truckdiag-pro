@@ -91,7 +91,8 @@ def test_record_export_and_play_back(qtbot, context, tmp_path):
         assert recording_id is not None and context.connection.is_recording  # raw CAN log alongside
         live.ask_text = lambda title, prompt: "idle check"
         assert live.add_marker() is not None
-        qtbot.wait(800)
+        # Wait for real samples rather than a fixed time (coverage runs are several times slower).
+        qtbot.waitUntil(lambda: live.recorder.written + len(live.recorder._queue) > 50, timeout=15000)
         assert live.toggle_recording() == recording_id
         assert not context.connection.is_recording
     finally:
@@ -108,7 +109,7 @@ def test_record_export_and_play_back(qtbot, context, tmp_path):
     assert playback is not None and live.hub.mode.value == "playback"
     dashboard.refresh()
     assert dashboard.mode_label.text().startswith("PLAYBACK")
-    qtbot.waitUntil(lambda: live.refresh() or playback.finished, timeout=5000)
+    qtbot.waitUntil(lambda: live.refresh() or playback.finished, timeout=15000)
     assert live.toggle_playback() is None and live.hub.playback is None
     actions = {e.action for e in context.audit.recent(200, category="user_action")}
     assert {"live_recording_started", "live_recording_marker", "live_recording_stopped",

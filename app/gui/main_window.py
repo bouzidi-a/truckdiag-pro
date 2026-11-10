@@ -99,6 +99,7 @@ class MainWindow(QMainWindow):
                     self.update_connection_status,
                     lambda: self.context.settings.voltage_thresholds,
                 )
+                widget.before_real_connection = self.real_adapter_notice
             elif key == "learning":
                 connection_page = self.tab_widgets["connection"]
                 assert isinstance(connection_page, ConnectionPage)
@@ -245,6 +246,24 @@ class MainWindow(QMainWindow):
             tr("status.connected", interface=info.interface_name, bitrate=info.bitrate // 1000, channel=info.channel)
         )
         self.set_mode_indicator("mode.simulation_listen_only" if info.is_simulation else "mode.listen_only")
+
+    def real_adapter_notice(self) -> bool:
+        """Stage 07: one-time safety notice before the first connection to a real adapter (audited)."""
+        if self.context.settings.real_adapter_notice_shown:
+            return True
+        box = QMessageBox(QMessageBox.Icon.Warning, tr("real_notice.title"), tr("real_notice.text"),
+                          QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel, self)
+        box.button(QMessageBox.StandardButton.Ok).setText(tr("real_notice.accept"))
+        if not self.run_notice(box):
+            self.context.audit.record(AuditCategory.SAFETY, "real_adapter_notice_declined", {})
+            return False
+        self.context.audit.record(AuditCategory.SAFETY, "real_adapter_notice_acknowledged", {})
+        self.apply_settings_change({"real_adapter_notice_shown": True})
+        return True
+
+    def run_notice(self, box: QMessageBox) -> bool:
+        """Shows the notice; tests replace it."""
+        return box.exec() == QMessageBox.StandardButton.Ok
 
     def update_training_banner(self) -> None:
         info = self.context.connection.info

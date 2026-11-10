@@ -55,6 +55,8 @@ class AppSettings(BaseModel):
     stale_timeout_s: float = Field(default=3.0, ge=0.5, le=60.0)
     log_level: LogLevel = "INFO"
     voltage_thresholds: VoltageThresholds = Field(default_factory=VoltageThresholds)
+    #: Stage 07: the one-time safety notice before the first connection to a real adapter was acknowledged.
+    real_adapter_notice_shown: bool = False
 
     def updated(self, **changes: Any) -> AppSettings:
         """Return a validated copy with ``changes`` applied (raises ValidationError)."""

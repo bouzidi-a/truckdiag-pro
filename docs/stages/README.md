@@ -16,7 +16,7 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | 04 | Fault-code engine and SPN/FMI knowledge base, Fault codes tab, DM3 guard | [stage-04-fault-code-engine.md](stage-04-fault-code-engine.md) | validated |
 | 05 | Simulator scenarios, fault injection, training mode | [stage-05-simulator-and-training.md](stage-05-simulator-and-training.md) | validated |
 | 06 | Live data: decoding, staleness, dashboard, graphs, recording, export, playback | [stage-06-live-data.md](stage-06-live-data.md) | validated |
-| 07 | Real CAN interfaces on Windows + truck test checklist | [stage-07-real-adapters.md](stage-07-real-adapters.md) | in progress |
+| 07 | Real CAN interfaces on Windows + truck test checklist | [stage-07-real-adapters.md](stage-07-real-adapters.md) | awaiting owner review |
 | 08 | Vehicle sessions, guided workflow, test plans, repairs | [stage-08-sessions-and-workflow.md](stage-08-sessions-and-workflow.md) | not started |
 | 09 | Vehicle profiles (YAML, incl. connector section), Renault Premium Lander, MAN/Volvo skeletons | [stage-09-vehicle-profiles.md](stage-09-vehicle-profiles.md) | not started |
 | 10 | Circuit Test Assistant | [stage-10-circuit-test-assistant.md](stage-10-circuit-test-assistant.md) | not started |
@@ -71,9 +71,9 @@ Defaults are used in the stage prompts until the owner decides otherwise.
 | D6 | Profile format | **Decided 2026-11-01:** YAML (safe loader) validated by Pydantic, for scenario files (05) and profiles (09) | 09 (also scenario files in 05) |
 | D7 | Packaging | PyInstaller one-folder + Inno Setup installer | 13 |
 | D8 | Python version | **Decided 2026-10-21:** 3.12 | 00 |
-| D9 | Transmit policy | **Partly decided 2026-10-21: listen-only only, for now** (stages 01+). **Confirmed 2026-10-25 for stage 02:** passive only. **Confirmed 2026-10-30 for stage 04:** real interfaces remain listen-only; the full DM3 safety workflow is simulator-only; DM11 is excluded from v1. Proposed later: Three levels: listen-only (default) / read requests after one confirmation per connection / each write confirmed individually | 01, 02, 03, 04, 07 |
+| D9 | Transmit policy | **Partly decided 2026-10-21: listen-only only, for now** (stages 01+). **Confirmed 2026-10-25 for stage 02:** passive only. **Confirmed 2026-11-03 for stage 07:** real adapters listen only (hardware listen-only mode where the adapter has one); no read requests — DM2 and identification appear only if broadcast. **Confirmed 2026-10-30 for stage 04:** real interfaces remain listen-only; the full DM3 safety workflow is simulator-only; DM11 is excluded from v1. Proposed later: Three levels: listen-only (default) / read requests after one confirmation per connection / each write confirmed individually | 01, 02, 03, 04, 07 |
 | D10 | J1939 SPN/PGN data source | **Decided 2026-10-30:** small hand-written set with source fields + importer for a licensed J1939DA CSV/XLSX export or DBC file; imported data remains local | 04, 06 |
-| D11 | Which CAN adapter(s) the owner has or will buy; truck vs bench testing | Plan for PCAN-USB and CANable (slcan + gs_usb) as first-class, Kvaser/Vector best-effort | 07 |
+| D11 | Which CAN adapter(s) the owner has or will buy; truck vs bench testing | **Decided 2026-11-03:** PEAK PCAN-USB first (tested on a real truck in the workshop); Kvaser, Vector, CANable (slcan / candleLight) and SocketCAN implemented best-effort, tested when hardware is available | 07 |
 | D12 | Arabic UI | **Decided 2026-10-21:** Not in v1; i18n built so RTL can be added later | 00 |
 | D13 | Tool's own J1939 source address | **Decided 2026-10-25:** 0xF9 (249, off-board diagnostic tool), configurable once read requests exist | 02 |
 | D14 | App licence / distribution (private use, sold, open source) | **Decided 2026-10-21:** Private/proprietary; keep dependencies LGPL/MIT/BSD-compatible | 00, 13 |

@@ -4,10 +4,18 @@ Branch: `stage/07-real-adapters` · Depends on: stage 06 (may be moved right aft
 an earlier real-truck test) · Read first: `CLAUDE.md`, spec §2, §11.
 
 ## Open decisions
-- D11 Which adapter(s) the owner has or will buy, and whether testing happens on trucks, a 24 V bench, or both.
-  Default: **PCAN-USB** and **CANable** (slcan and gs_usb/candleLight) first-class; Kvaser and Vector
-  best-effort (implemented, tested only if hardware is available); SocketCAN implemented for later Linux.
-- D9 Listen-only on real hardware — default: use the adapter's hardware listen-only mode when it has one.
+- **Resolved 2026-11-03 — D11:** PEAK **PCAN-USB** first, tested on a real truck in the workshop. Kvaser, Vector,
+  CANable (slcan, candleLight/gs_usb) and SocketCAN are implemented best-effort and tested when hardware exists.
+- **Resolved 2026-11-03 — D9:** stay **listen-only**: hardware listen-only mode where the adapter has one (PCAN,
+  Kvaser, Vector); the transmit guard blocks everything in any case. **No read requests** in this stage: DM2 and
+  ECU identification appear only if the truck broadcasts them. The checklist rows that need read requests are
+  marked "later (read requests not enabled)".
+- **Resolved 2026-11-10 — real-truck test moved to the end:** the owner has no truck and no adapter / cable yet.
+  Stage 07 is approved on the simulator and the mocked-driver tests; the real-truck checklist
+  (`docs/hardware-test-checklist.md`) becomes the **final acceptance step of stage 13**.
+- **Resolved 2026-11-10 — stricter rule:** on a real vehicle only adapters with **hardware listen-only** (PCAN,
+  Kvaser, Vector) may be used; CANable (slcan / candleLight) and SocketCAN are refused (two independent
+  protections, never one).
 
 ## Goal
 Connect the app to a real truck through real adapters on Windows 11, safely, and prove that stages 01–06 work on

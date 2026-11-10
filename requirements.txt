@@ -7,4 +7,5 @@ platformdirs==4.13.5
 python-can==4.6.1
 pyqtgraph==0.14.0
 cantools==45.1.2
+pyserial==3.5
 PyYAML==6.0.3

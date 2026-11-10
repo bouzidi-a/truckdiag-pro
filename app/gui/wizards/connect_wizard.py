@@ -67,8 +67,7 @@ from app.services.connector_tests import (
 )
 
 # Interfaces listed in step 2. Only registered ones can be chosen; the others are shown with their status.
-PLANNED_INTERFACES = ("socketcan", "pcan", "kvaser", "vector", "canable", "custom")
-UNSUPPORTED_INTERFACES = ("bluetooth", "wifi")
+UNSUPPORTED_INTERFACES = ("custom", "bluetooth", "wifi")
 CUSTOM_CHANNEL = "custom"
 
 
@@ -78,6 +77,7 @@ class ConnectionRequest:
     bitrate: int
     channel: str
     setup: ConnectionSetup
+    device: str | None = None  # stage 07: real adapter channel, e.g. "PCAN_USBBUS1"
 
 
 class ConnectWizard(QWizard):
@@ -112,6 +112,7 @@ class ConnectWizard(QWizard):
         # choices
         self.connector: DiagnosticConnector | None = None
         self.interface_key: str | None = interface_key
+        self.device: str | None = None
         self.cable: AdapterCable | None = None
         self.channel = DEFAULT_CHANNEL
         self.bitrate = DEFAULT_BITRATE
@@ -164,7 +165,7 @@ class ConnectWizard(QWizard):
         setup = ConnectionSetup(self.connector, self.cable)
         if self._visible_oem_acknowledgement_checked():
             setup = setup.with_oem_pin_acknowledgement()
-        return ConnectionRequest(self.interface_key, self.bitrate, self.channel, setup)
+        return ConnectionRequest(self.interface_key, self.bitrate, self.channel, setup, self.device)
 
     def _visible_oem_acknowledgement_checked(self) -> bool:
         """Only a checked acknowledgement currently presented by the wizard is proof."""
@@ -262,37 +263,88 @@ class ConnectorPage(_Page):
 
 
 class InterfacePage(_Page):
+    """Simulator, then every real adapter backend with what was found on this PC (stage 07)."""
+
     def __init__(self, wizard: ConnectWizard) -> None:
         super().__init__(wizard, "interface")
         self.list = QListWidget()
-        for interface_type in wizard.manager.registry.available():
-            item = QListWidgetItem(tr("wizard.interface.simulation") if interface_type.is_simulation
-                                   else interface_type.display_name)
-            item.setData(Qt.ItemDataRole.UserRole, interface_type.key)
-            self.list.addItem(item)
-            if interface_type.key == wizard.interface_key:
-                self.list.setCurrentItem(item)
-        for key in PLANNED_INTERFACES:
-            self._disabled(tr("wizard.interface.planned", name=tr(f"interface_type.{key}")))
+        self.refresh_button = QPushButton(tr("wizard.interface.refresh"))
+        self.refresh_button.clicked.connect(self.fill)
+        self.note = QLabel()
+        self.note.setWordWrap(True)
+        self.list.currentItemChanged.connect(lambda *_: self._changed())
+        self.box.addWidget(self.list, 1)
+        self.box.addWidget(self.note)
+        self.box.addWidget(self.refresh_button)
+        self.fill()
+
+    def fill(self) -> None:
+        self.list.clear()
+        registry = self.w.manager.registry
+        keys = {t.key for t in registry.available()}
+        for interface_type in registry.available():
+            if interface_type.is_simulation:
+                self._item(tr("wizard.interface.simulation"), (interface_type.key, None))
+        for status in self.w.manager.detector.all():
+            if status.backend not in keys:
+                continue
+            name = registry.get(status.backend).display_name
+            hardware = registry.get(status.backend).factory().capabilities.supports_listen_only
+            if status.devices and not hardware:
+                # Owner decision 2026-11-10: real adapters without hardware listen-only are not allowed.
+                for device in status.devices:
+                    self._disabled(tr("wizard.interface.refused_no_hw", name=device.label))
+            elif status.devices:
+                for device in status.devices:
+                    self._item(f"{device.label} — {tr('wizard.interface.hw_listen_only')}",
+                               (status.backend, device.device))
+            else:
+                reason = status.reason.value if status.reason else "no_device"
+                self._disabled(tr("wizard.interface.unavailable", name=name, reason=tr(f"detect.{reason}")))
         for key in UNSUPPORTED_INTERFACES:
             self._disabled(tr("wizard.interface.unsupported", name=tr(f"interface_type.{key}")))
-        if self.list.currentItem() is None:
+        for index in range(self.list.count()):
+            data = self.list.item(index).data(Qt.ItemDataRole.UserRole)
+            if data is not None and data[0] == self.w.interface_key:
+                self.list.setCurrentRow(index)
+                break
+        else:
             self.list.setCurrentRow(0)
-        self.list.currentItemChanged.connect(lambda *_: self.completeChanged.emit())
-        self.box.addWidget(self.list, 1)
+        self._changed()
+
+    def _item(self, text: str, data: tuple[str, str | None]) -> None:
+        item = QListWidgetItem(text)
+        item.setData(Qt.ItemDataRole.UserRole, data)
+        self.list.addItem(item)
 
     def _disabled(self, text: str) -> None:
         item = QListWidgetItem(text)
         item.setFlags(Qt.ItemFlag.NoItemFlags)
         self.list.addItem(item)
 
-    def isComplete(self) -> bool:  # noqa: N802 (Qt API)
+    def selection(self) -> tuple[str, str | None] | None:
         item = self.list.currentItem()
-        return item is not None and item.data(Qt.ItemDataRole.UserRole) is not None
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else None
+
+    def _changed(self) -> None:
+        selection = self.selection()
+        if selection is None or self.w.manager.registry.get(selection[0]).is_simulation:
+            self.note.setText(tr("wizard.interface.setup_hint"))
+        else:
+            hardware = self.w.manager.registry.get(selection[0]).factory().capabilities.supports_listen_only
+            self.note.setText(tr("wizard.interface.hw_note") if hardware else tr("wizard.interface.guard_note"))
+        self.completeChanged.emit()
+
+    def isComplete(self) -> bool:  # noqa: N802 (Qt API)
+        return self.selection() is not None
 
     def validatePage(self) -> bool:  # noqa: N802
-        self.w.interface_key = self.list.currentItem().data(Qt.ItemDataRole.UserRole)
+        selection = self.selection()
+        assert selection is not None
+        self.w.interface_key, self.w.device = selection
         self.w.choose("interface", self.w.interface_key)
+        if self.w.device:
+            self.w.choose("device", self.w.device)
         return True
 
 
@@ -677,6 +729,7 @@ class SavePage(_Page):
                 bitrate=request.bitrate,
                 termination=False,
                 notes=self.notes_edit.text().strip(),
+                device=request.device,
             )
         )
         assert profile.id is not None

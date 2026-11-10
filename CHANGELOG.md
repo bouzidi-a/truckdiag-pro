@@ -3,6 +3,39 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.8.0] — Stage 07 real CAN adapters — validated 2026-11-10 (simulator + mocked drivers; truck test moved to stage 13)
+
+### Decisions (owner, 2026-11-03)
+- D11: PEAK PCAN-USB first, tested on a real truck in the workshop; Kvaser, Vector, CANable (slcan,
+  candleLight/gs_usb) and SocketCAN implemented best-effort.
+- D9: still **listen-only**. Real adapters are opened in hardware listen-only mode where they have one; no read
+  requests, so DM2 and ECU identification appear only if the truck broadcasts them.
+
+### Added
+- Real adapters behind `HardwareInterface` (python-can): PCAN (listen-only via PCAN_LISTEN_ONLY, bus status
+  from PCAN_GetStatus → warning / error-passive / bus-off), Kvaser (silent mode, CAN1/CAN2), Vector
+  (`listen_only`, CAN1/CAN2), CANable slcan and candleLight/gs_usb and SocketCAN (no verifiable hardware
+  listen-only → shown as "listen-only by the application only", bitrate auto-detect disabled). None has a send
+  method; unplugging raises a link loss and the listener reconnects as before.
+- Detection (`app/communication/detect.py`): driver present, 32/64-bit mismatch, missing Python package, wrong
+  platform, devices plugged in. The wizard lists each device with its listen-only status, or why an adapter
+  cannot be used, with a "search again" button. Nothing is downloaded or installed automatically.
+- Connection profiles remember the device (migration `0008`: `connection_profiles.device`).
+- One-time safety notice before the first connection to a real adapter (audited; cancelling does not connect).
+- Warning "this adapter cannot enforce listen-only in hardware" for adapters without it.
+- "Capture for developer…" button: zip with the latest raw CAN log, application logs, ECU list (VIN replaced by
+  VIN-REDACTED), live values, recent audit entries and version/adapter information.
+- `docs/hardware-setup.md` (drivers for PCAN, Kvaser, Vector, CANable, 24 V safety) and
+  `docs/hardware-test-checklist.md` (table to fill per truck, incl. which diagnostic connector the truck has).
+- New dependency: `pyserial` 3.5 (BSD) for CANable slcan.
+- Tests: 356 in total, real adapters tested with a fake python-can bus (no hardware needed).
+
+### Changed (owner, 2026-11-10)
+- On real vehicles only adapters with hardware listen-only (PCAN, Kvaser, Vector) are allowed: CANable (slcan /
+  candleLight) and SocketCAN are refused and shown as "not allowed on real trucks".
+- The real-truck checklist moves to stage 13 (no truck or adapter available yet). `docs/hardware-setup.md` now
+  recommends the PCAN-USB opto-decoupled and PEAK's J1939 Type 2 cable.
+
 ## [0.7.0] — Stage 06 live data — validated 2026-11-03
 
 ### Decisions (owner, 2026-11-03)

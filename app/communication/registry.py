@@ -1,4 +1,5 @@
-"""Registry of interface types, so stage 07 can add real adapters without touching callers."""
+"""Registry of interface types. Stage 07 adds the real adapters (PCAN, Kvaser, Vector, CANable slcan / gs_usb,
+SocketCAN); whether each one can be used on this PC is decided by ``app.communication.detect``."""
 
 from __future__ import annotations
 
@@ -43,6 +44,10 @@ class InterfaceRegistry:
 
 
 def default_registry() -> InterfaceRegistry:
+    from app.communication.detect import BACKENDS  # imported here: adapters import python-can backends lazily
+
     registry = InterfaceRegistry()
     registry.register(InterfaceType(SIMULATOR_KEY, "TruckDiag simulator", SimulatedInterface, is_simulation=True))
+    for backend in BACKENDS.values():
+        registry.register(InterfaceType(backend.key, backend.interface_class.product_name, backend.interface_class))
     return registry

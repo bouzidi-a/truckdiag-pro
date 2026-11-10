@@ -12,6 +12,7 @@ LISTEN-ONLY. All logic lives in services; this page only shows and forwards.
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from dataclasses import replace
 from datetime import UTC
 
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDoubleSpinBox,
+    QFileDialog,
     QFormLayout,
     QGridLayout,
     QGroupBox,
@@ -77,6 +79,7 @@ from app.i18n import tr, tr_or
 from app.services.audit import AuditCategory
 from app.services.connection import ConnectionManager, ConnectionSetup
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog, ProfileData
+from app.services.capture_bundle import build_capture_bundle
 from app.services.connection_safety import ConnectionSafety
 from app.services.connector_tests import PRESENCE_TEST_DURATION_S, PathSegment, VoltageMonitor
 
@@ -196,11 +199,14 @@ class ConnectionPage(QWidget):
         self.broken_segment: PathSegment | None = None
         #: Asks a yes/no question; tests replace it. Returns True for "yes".
         self.confirm: Callable[[str, str], bool] = self._ask
+        #: Stage 07: called before the first connection to a real adapter (one-time safety notice); False cancels.
+        self.before_real_connection: Callable[[], bool] = lambda: True
         #: Runs a modal dialog; tests replace it. Returns True if accepted.
         self.run_dialog: Callable[[QDialog], bool] = lambda dialog: dialog.exec() == QDialog.DialogCode.Accepted
         self._loading = False
         self._initializing = True
         self._loaded_profile_id: int | None = None
+        self._loaded_device: str | None = None  # from a loaded profile; None = first device found
         manager.simulation = manager.simulation or SimulatedConnectionState()
 
         self.bridge = BusBridge(parent=self)
@@ -223,6 +229,10 @@ class ConnectionPage(QWidget):
         self.quick_button.clicked.connect(self.quick_connect)
         self.record_button = QPushButton()
         self.record_button.clicked.connect(self.toggle_recording)
+        self.capture_button = QPushButton()
+        self.capture_button.clicked.connect(lambda: self.save_capture_bundle())
+        #: Asks where to save the capture zip; tests replace it.
+        self.ask_capture_path: Callable[[], Path | None] = self._ask_capture_path
         self.listen_only_note = QLabel()
         self.listen_only_note.setWordWrap(True)
         self.profile_label = QLabel()
@@ -235,7 +245,8 @@ class ConnectionPage(QWidget):
         self.delete_profile_button = QPushButton()
         self.delete_profile_button.clicked.connect(lambda: self.delete_profile(self.profile_combo.currentData()))
         actions = QHBoxLayout()
-        for widget in (self.wizard_button, self.connect_button, self.quick_button, self.record_button):
+        for widget in (self.wizard_button, self.connect_button, self.quick_button, self.record_button,
+                       self.capture_button):
             actions.addWidget(widget)
         actions.addStretch(1)
         for widget in (self.profile_label, self.profile_combo, self.load_profile_button, self.save_profile_button,
@@ -560,6 +571,7 @@ class ConnectionPage(QWidget):
             self.channel_combo.currentData() or DEFAULT_CHANNEL,
             ConnectionSetup(connector, cable, termination=self.termination_check.isChecked(),
                             profile_id=self._selected_profile_id()),
+            self._loaded_device,
         )
 
     def _selected_profile_id(self) -> int | None:
@@ -620,12 +632,16 @@ class ConnectionPage(QWidget):
     def connect_bus(self, request: ConnectionRequest | None = None) -> bool:
         """Open the connection (no checklist here: callers show it). Always listen-only."""
         request = request or self.current_request()
+        key = request.interface_key if request is not None else self.interface_combo.currentData()
+        if key is not None and not self.manager.registry.get(key).is_simulation and not self.before_real_connection():
+            return False
         try:
             if request is None:
                 self.manager.connect(self.interface_combo.currentData(), self.bitrate_combo.currentData(),
                                      self.channel_combo.currentData() or DEFAULT_CHANNEL)
             else:
-                self.manager.connect(request.interface_key, request.bitrate, request.channel, setup=request.setup)
+                self.manager.connect(request.interface_key, request.bitrate, request.channel, setup=request.setup,
+                                     device=request.device)
         except InterfaceError as exc:
             QMessageBox.warning(self, tr("dialog.error"), tr("connection.connect_failed", error=str(exc)))
             return False
@@ -714,6 +730,7 @@ class ConnectionPage(QWidget):
         self.termination_check.setChecked(profile.termination)
         self.termination_check.blockSignals(False)
         self._loaded_profile_id = profile.id
+        self._loaded_device = profile.device
         self.profile_combo.setCurrentIndex(max(0, self.profile_combo.findData(profile.id)))
         self.audit.record(AuditCategory.USER_ACTION, "profile_loaded", {"profile_id": profile.id, "name": profile.name})
         return profile
@@ -795,6 +812,21 @@ class ConnectionPage(QWidget):
         self._on_cable_changed(audit=False)
         return True
 
+    # --- capture for developer (stage 07) ---
+
+    def _ask_capture_path(self) -> Path | None:
+        default = str(self.manager.data_dir / "capture.zip")
+        name, _ = QFileDialog.getSaveFileName(self, tr("capture.title"), default, "ZIP (*.zip)")
+        return Path(name) if name else None
+
+    def save_capture_bundle(self, keep_vin: bool = False) -> Path | None:
+        path = self.ask_capture_path()
+        if path is None:
+            return None
+        build_capture_bundle(path, self.manager, self.manager.data_dir, self.audit, keep_vin=keep_vin)
+        QMessageBox.information(self, tr("capture.title"), tr("capture.saved", path=str(path)))
+        return path
+
     # --- recording ---
 
     def toggle_recording(self) -> None:
@@ -848,6 +880,8 @@ class ConnectionPage(QWidget):
             electrical_fault=bool(interface and interface.capabilities.reports_electrical_fault
                                   and interface.electrical_fault()),
             voltage_codes=monitor.assessment().codes if monitor else (),
+            hardware_listen_only=None if interface is None or interface.is_simulation
+            else interface.capabilities.supports_listen_only,
         )
         self.show_safety(warnings)
         if self.safety.new_dangers:
@@ -939,6 +973,8 @@ class ConnectionPage(QWidget):
         separator = " "
         self.sentences.setText(separator.join(tr(f"connection.sentence.{n}") for n in range(1, 5)))
         self.wizard_button.setText(tr("connection.wizard"))
+        self.capture_button.setText(tr("capture.button"))
+        self.capture_button.setToolTip(tr("capture.tooltip"))
         self.quick_button.setText(tr("connection.quick_connect"))
         self.listen_only_note.setText(tr("connection.listen_only_note"))
         self.profile_label.setText(tr("profile.label"))

@@ -31,6 +31,7 @@ from app.core.logging_setup import set_level
 from app.gui.design.glass import GlassBackdrop, Sidebar
 from app.gui.design.motion import fade_in
 from app.gui.pages.connection_page import ConnectionPage
+from app.gui.tabs.air_brake_tab import AirBrakeTab
 from app.gui.tabs.circuit_assistant_tab import CircuitAssistantTab
 from app.gui.tabs.dashboard_tab import DashboardTab
 from app.gui.tabs.fault_codes_tab import FaultCodesTab
@@ -120,6 +121,10 @@ class MainWindow(QMainWindow):
                 widget = VehicleProfileTab(context.profiles_lib, context.connection)
             elif key == "circuit_assistant":
                 widget = CircuitAssistantTab(context.circuits, context.sessions, context.connection, self.hub)
+            elif key == "air_brake":
+                widget = AirBrakeTab(context.air_brake, context.sessions, lambda: self.context.settings,
+                                     open_wheel_speed_test=lambda: self._open_circuit_for_spn(904),
+                                     open_ebs_faults=self._open_ebs_faults)
             elif key == "fault_codes":
                 widget = FaultCodesTab(
                     context.connection, context.knowledge, context.snapshots, lambda: self.context.settings
@@ -207,6 +212,13 @@ class MainWindow(QMainWindow):
         circuit_tab = self.tab_widgets["circuit_assistant"]
         if isinstance(circuit_tab, CircuitAssistantTab) and circuit_tab.start_for_spn(spn, fmi):
             self.tabs.setCurrentWidget(circuit_tab)
+
+    def _open_ebs_faults(self) -> None:
+        """Stage 11: open the Fault codes view filtered to the brake system."""
+        fault_tab = self.tab_widgets["fault_codes"]
+        if isinstance(fault_tab, FaultCodesTab):
+            fault_tab.filter_edit.setText(tr("air_brake.ebs_filter"))
+            self.tabs.setCurrentWidget(fault_tab)
 
     def _on_page_changed(self, index: int) -> None:
         key = TAB_SPECS[index][0]

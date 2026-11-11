@@ -11,6 +11,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.assistants.air_brake.units import PressureUnit
+
 log = logging.getLogger(__name__)
 
 
@@ -54,6 +56,8 @@ class AppSettings(BaseModel):
     # A live value not received within this time is shown as "stale" (used from stage 06).
     stale_timeout_s: float = Field(default=3.0, ge=0.5, le=60.0)
     log_level: LogLevel = "INFO"
+    #: Stage 11: pressure unit for the air/brake assistant (bar default; owner decision 2026-11-11).
+    pressure_unit: PressureUnit = PressureUnit.BAR
     voltage_thresholds: VoltageThresholds = Field(default_factory=VoltageThresholds)
     #: Stage 07: the one-time safety notice before the first connection to a real adapter was acknowledged.
     real_adapter_notice_shown: bool = False

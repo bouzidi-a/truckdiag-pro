@@ -3,6 +3,38 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.12.0] — Stage 11 Air-system and brake assistant — awaiting owner validation
+
+### Decisions (owner, 2026-11-11)
+- Units: **bar** (pressure) and **mm** (stroke) by default, with a **kPa/psi selector in Settings**. Pressures are
+  kept internally in kPa (the AIR1 signal unit).
+- Default limits are **typical workshop values, every one marked `requires_oem_verification`** — not confirmed OEM
+  or legal requirements. The owner confirms each with a recorded source (owner check #2).
+
+### Added
+- Safety gate: no air/brake procedure opens until the session's checklist is confirmed; the confirmation is tied
+  to the session and vehicle and **expires after 30 minutes or on session change**. The spec warning is always
+  shown and cannot be disabled. Every confirmation is audited.
+- Timers and pass/fail logic (`timers.py`): air build-up time from timed marks (live or manual) vs the limit;
+  leak-down drop over a window vs the allowed drop (released / applied). A missing reading is inconclusive, never
+  a pass.
+- Brake-chamber stroke and slack records (`records.py`) evaluated per wheel against the chamber-type limits.
+- Observations (compressor cut-in/out, air-dryer purge, reservoir pressure) recorded with notes.
+- `AirBrakeService`: guards every procedure behind the gate, reads live circuit pressures (AIR1) where broadcast,
+  evaluates and records each run into the session (test step + measurements) plus an `air_brake_tests` or
+  `brake_wheel_records` row; every action audited. Summaries never say a part is defective.
+- Sourced, owner-verifiable limits in `app/assistants/air_brake/limits.yaml`.
+- Air/brake tab: safety card, live pressures, build-up and leak-down, observations, per-wheel records, and links
+  to the wheel-speed circuit test and the EBS-filtered fault view. Pressure unit selector added to Settings.
+- Migration `0012` (`air_brake_tests`, `brake_wheel_records`). EN + FR strings. `docs/air_brake.md`.
+
+### Fixed
+- SQLite now sets `PRAGMA busy_timeout=5000` so a write from the CAN listener thread waits instead of failing with
+  "database is locked" when the GUI thread is also writing.
+
+### Safety
+- Readings only — no valve is actuated and nothing is written to any brake/air ECU (CLAUDE.md §11).
+
 ## [0.11.0] — Stage 10 Circuit Test Assistant — validated 2026-11-11
 
 ### Decisions (defaults, owner to confirm)

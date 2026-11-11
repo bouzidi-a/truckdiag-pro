@@ -16,6 +16,7 @@ from app.core.config import load_settings
 from app.core.context import AppContext
 from app.core.logging_setup import setup_logging
 from app.i18n import set_language
+from app.services.air_brake_service import AirBrakeService
 from app.services.audit import AuditCategory, AuditService
 from app.services.circuit_service import CircuitService
 from app.services.connection import ConnectionManager
@@ -67,6 +68,7 @@ def create_context() -> AppContext:
         sessions=sessions,
         profiles_lib=ProfileService(db, audit, profile_library),
         circuits=CircuitService(db, audit, circuit_library, sessions),
+        air_brake=AirBrakeService(db, audit, sessions, connection),
     )
 
 

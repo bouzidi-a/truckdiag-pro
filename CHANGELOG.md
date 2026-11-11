@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.11.0] — Stage 10 Circuit Test Assistant — awaiting owner validation
+## [0.11.0] — Stage 10 Circuit Test Assistant — validated 2026-11-11
 
 ### Decisions (defaults, owner to confirm)
 - Circuit templates are YAML (safe loader) validated by Pydantic v2 — the owner can add circuits without code.

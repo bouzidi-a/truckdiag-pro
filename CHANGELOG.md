@@ -3,6 +3,39 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.11.0] — Stage 10 Circuit Test Assistant — awaiting owner validation
+
+### Decisions (defaults, owner to confirm)
+- Circuit templates are YAML (safe loader) validated by Pydantic v2 — the owner can add circuits without code.
+- Default numeric thresholds are typical workshop values; sensor-specific ones ship as
+  `requires_oem_verification`. The owner corrects them with a recorded source (owner check #3).
+
+### Added
+- Circuit-template schema (`app/assistants/circuit/schema.py`): wires and roles, steps (instruction, safety note,
+  ignition state, meter setup, measurement), interpretation rules and summaries. **Every numeric expectation
+  carries a `source` and a `verification` state**; every conclusion and summary is checked against the
+  banned-phrase wording rules when the file loads.
+- Rule engine (`engine.py`) and cautious summary builder (`summary.py`): each reading is pass / fail /
+  inconclusive against its expected range (a missing reading is inconclusive, never a pass); matching rules give
+  the summary, and a summary never states that a part is defective — it proposes the next verification.
+- Eight shipped templates in `app/assistants/circuit/templates/`: boost-pressure 3-wire sensor (the spec §8
+  example), 2-wire NTC temperature sensor, inductive wheel-speed sensor, solenoid valve, relay, PWM actuator, CAN
+  node (≈60 Ω termination and CAN-H/L idle voltages) and the battery-and-ground circuit.
+- Loader with clear errors (file + location) and a template library (user copies in the data folder override
+  shipped ones).
+- `CircuitService`: runs a template against the readings, writes one test step plus one measurement per reading
+  into the session's test plan and a `circuit_tests` row with the overall result; every run is audited.
+- Circuit assistant tab: pick a session and component, read the steps with safety notes and meter setup, enter the
+  readings, see the related live SPN value, and record a cautious summary to the test plan. Each expectation shows
+  its verification badge.
+- "Test this circuit" on a fault detail opens the assistant on a template that matches the fault's SPN.
+- Migration `0011` (`circuit_tests`). EN + FR strings for the whole assistant. `docs/circuit_templates.md`.
+
+### Safety
+- Readings only — the assistant never commands an actuator and never writes to an ECU (listen-only, CLAUDE.md §11).
+- Templates start with the relevant safety notes (ignition state, gentle back-probing, never measure resistance on
+  a powered circuit, support a raised wheel, battery handling).
+
 ## [0.10.0] — Stage 09 vehicle profiles — validated 2026-11-10
 
 ### Decisions (owner, 2026-11-10)

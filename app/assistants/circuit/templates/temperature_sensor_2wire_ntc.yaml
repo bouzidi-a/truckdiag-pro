@@ -1,0 +1,101 @@
+schema_version: 1
+key: temperature_sensor_2wire_ntc
+category: sensor
+signal_kind: resistance
+component_en: Temperature sensor — 2-wire NTC (coolant / oil / intake)
+component_fr: Capteur de température — NTC 2 fils (liquide / huile / admission)
+description_en: >-
+  Guided test of a 2-wire negative-temperature-coefficient sensor: resistance at the sensor and the signal
+  voltage from the ECU. NTC resistance falls as temperature rises. Readings only.
+description_fr: >-
+  Test guidé d'un capteur à coefficient de température négatif 2 fils : résistance au capteur et tension de signal
+  du calculateur. La résistance NTC baisse quand la température monte. Mesures uniquement.
+related_spn: 110
+related_spns: [110, 175, 105]
+wires:
+- {role: signal, label_en: "Signal", label_fr: "Signal"}
+- {role: ground, label_en: "Sensor ground", label_fr: "Masse capteur"}
+connector_pinout:
+  value: "Pin-out not confirmed — identify the two wires from the OEM wiring diagram before probing."
+  source: "No verified source yet — verify with the OEM wiring diagram / service documentation"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram for the temperature sensor circuit (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.no_resistance_live
+steps:
+- key: secure
+  instruction_en: "Switch the ignition off and disconnect the sensor before measuring its resistance."
+  instruction_fr: "Coupez le contact et débranchez le capteur avant de mesurer sa résistance."
+  ignition: "off"
+  safety_en: "Never measure resistance on a powered circuit."
+  safety_fr: "Ne mesurez jamais une résistance sur un circuit sous tension."
+- key: resistance_cold
+  instruction_en: >-
+    With the sensor disconnected and near ambient temperature, measure the resistance across its two pins and
+    compare with the sensor's resistance/temperature table.
+  instruction_fr: >-
+    Capteur débranché et proche de la température ambiante, mesurez la résistance entre ses deux broches et
+    comparez avec la courbe résistance/température du capteur.
+  ignition: "off"
+  meter_setup_en: "Multimeter: resistance (Ω), across the sensor pins."
+  meter_setup_fr: "Multimètre : résistance (Ω), entre les broches du capteur."
+  measurement:
+    key: sensor_resistance
+    name_en: "Sensor resistance near ambient"
+    name_fr: "Résistance du capteur proche de l'ambiant"
+    quantity: resistance
+    unit: "Ω"
+    expected:
+      value: {min: 1000, max: 100000}
+      source: "Wide NTC range near ambient; confirm the exact value from the sensor's resistance/temperature table"
+      verification: requires_oem_verification
+- key: signal_voltage
+  instruction_en: >-
+    Reconnect the sensor, switch the ignition on, and measure the signal voltage between the signal wire and the
+    sensor ground. A plausible value is between the reference and ground.
+  instruction_fr: >-
+    Rebranchez le capteur, mettez le contact et mesurez la tension du signal entre le fil de signal et la masse
+    capteur. Une valeur plausible se situe entre la référence et la masse.
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, signal wire to sensor ground."
+  meter_setup_fr: "Multimètre : tension continue, fil de signal vers masse capteur."
+  measurement:
+    key: signal_voltage
+    name_en: "Signal voltage (ignition on)"
+    name_fr: "Tension du signal (contact mis)"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 0.2, max: 4.8}
+      source: "Plausible pulled-up NTC signal window; confirm with the OEM service data"
+      verification: requires_oem_verification
+rules:
+- key: open_circuit
+  measurement: signal_voltage
+  condition: above_max
+  severity: warning
+  conclusion_en: >-
+    The signal voltage sits near the reference: the sensor or its wiring may be open (high resistance) — check the
+    sensor resistance and the signal/ground wires before replacing parts.
+  conclusion_fr: >-
+    La tension du signal est proche de la référence : le capteur ou son câblage peut être ouvert (résistance
+    élevée) — contrôlez la résistance du capteur et les fils signal/masse avant de remplacer une pièce.
+- key: shorted
+  measurement: signal_voltage
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The signal voltage sits near ground: the signal may be shorted to ground or the sensor resistance very low —
+    check the signal wire and the sensor before replacing parts.
+  conclusion_fr: >-
+    La tension du signal est proche de la masse : le signal peut être en court-circuit avec la masse ou la
+    résistance du capteur très basse — contrôlez le fil de signal et le capteur avant de remplacer une pièce.
+summary_ok_en: >-
+  The sensor resistance and signal voltage are within plausible ranges. Compare the live temperature with a
+  known reference before replacing parts.
+summary_ok_fr: >-
+  La résistance du capteur et la tension du signal sont dans des plages plausibles. Comparez la température en
+  direct avec une référence connue avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

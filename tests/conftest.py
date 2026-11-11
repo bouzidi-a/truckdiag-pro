@@ -21,6 +21,8 @@ from app.services.training import TrainingService  # noqa: E402
 from app.services.db import Database  # noqa: E402
 from app.profiles.loader import ProfileLibrary  # noqa: E402
 from app.services.profile_service import ProfileService  # noqa: E402
+from app.assistants.circuit.loader import CircuitTemplateLibrary  # noqa: E402
+from app.services.circuit_service import CircuitService  # noqa: E402
 
 
 @pytest.fixture
@@ -64,6 +66,8 @@ def context(
     connection = ConnectionManager(audit, db, data_dir)
     snapshots = ScanSnapshotService(db, audit)
     profile_library = ProfileLibrary(data_dir)
+    sessions = SessionService(db, audit, snapshots)
+    circuit_library = CircuitTemplateLibrary(data_dir)
     return AppContext(
         data_dir=data_dir,
         settings_path=paths.settings_path(data_dir),
@@ -76,8 +80,9 @@ def context(
         knowledge=knowledge,
         snapshots=snapshots,
         training=TrainingService(connection, db, audit),
-        sessions=SessionService(db, audit, snapshots),
+        sessions=sessions,
         profiles_lib=ProfileService(db, audit, profile_library),
+        circuits=CircuitService(db, audit, circuit_library, sessions),
     )
 
 

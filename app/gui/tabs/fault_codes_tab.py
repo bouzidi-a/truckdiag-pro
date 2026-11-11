@@ -259,6 +259,8 @@ class FaultCodesTab(QWidget):
         self.run_dialog: Callable[[QDialog], bool] = lambda dialog: dialog.exec() == QDialog.DialogCode.Accepted
         #: Shows an information/warning message; tests replace it.
         self.inform: Callable[[str, str], None] = lambda title, text: QMessageBox.information(self, title, text)
+        #: Stage 10: open the circuit assistant for this fault's SPN. MainWindow sets it.
+        self.on_test_circuit: Callable[[int, int | None], None] = lambda spn, fmi=None: None
 
         self.intro = QLabel()
         self.intro.setWordWrap(True)
@@ -308,9 +310,12 @@ class FaultCodesTab(QWidget):
         self.note_edit = QLineEdit()
         self.note_button = QPushButton()
         self.note_button.clicked.connect(self.add_note)
+        self.test_circuit_button = QPushButton()
+        self.test_circuit_button.clicked.connect(self.test_circuit)
         notes_row = QHBoxLayout()
         notes_row.addWidget(self.note_edit, 1)
         notes_row.addWidget(self.note_button)
+        notes_row.addWidget(self.test_circuit_button)
         detail_box = QWidget()
         detail_layout = QVBoxLayout(detail_box)
         detail_layout.setContentsMargins(0, 0, 0, 0)
@@ -409,6 +414,7 @@ class FaultCodesTab(QWidget):
         record = self.selected_record()
         self.note_edit.setEnabled(bool(record and record.is_ecu_reported))
         self.note_button.setEnabled(bool(record and record.is_ecu_reported))
+        self.test_circuit_button.setEnabled(bool(record and record.is_ecu_reported))
         if record is None:
             self.details.setHtml(f"<p><i>{tr('faults.detail.select')}</i></p>")
             return
@@ -435,6 +441,14 @@ class FaultCodesTab(QWidget):
                                   {"spn": record.reported.spn, "fmi": record.reported.fmi, "note": text})
         self.note_edit.clear()
         self.show_details()
+        return True
+
+    def test_circuit(self) -> bool:
+        """Open the circuit assistant for the selected fault's SPN (stage 10)."""
+        record = self.selected_record()
+        if record is None or not record.is_ecu_reported:
+            return False
+        self.on_test_circuit(record.reported.spn, record.reported.fmi)
         return True
 
     def save_scan(self) -> SavedScanSnapshot | None:
@@ -534,5 +548,6 @@ class FaultCodesTab(QWidget):
         self.clear_button.setText(tr("dm3.button"))
         self.note_edit.setPlaceholderText(tr("faults.note_placeholder"))
         self.note_button.setText(tr("faults.add_note"))
+        self.test_circuit_button.setText(tr("faults.test_circuit"))
         self.tree.setHeaderLabels([tr(f"faults.col.{c}") for c in COLUMNS])
         self.refresh(force=True)

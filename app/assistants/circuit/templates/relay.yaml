@@ -1,0 +1,87 @@
+schema_version: 1
+key: relay
+category: actuator
+signal_kind: power
+component_en: Relay — coil and switched contact
+component_fr: Relais — bobine et contact commuté
+description_en: >-
+  Guided test of a standard relay: coil resistance, coil supply and the voltage at the switched output. Readings
+  only.
+description_fr: >-
+  Test guidé d'un relais standard : résistance de la bobine, alimentation de la bobine et tension à la sortie
+  commutée. Mesures uniquement.
+related_spn: null
+wires:
+- {role: supply, label_en: "Coil supply (85/86)", label_fr: "Alimentation bobine (85/86)"}
+- {role: return, label_en: "Coil control (85/86)", label_fr: "Commande bobine (85/86)"}
+- {role: supply, label_en: "Contact common (30)", label_fr: "Commun contact (30)"}
+- {role: signal, label_en: "Switched output (87)", label_fr: "Sortie commutée (87)"}
+connector_pinout:
+  value: "Terminal numbers (30/85/86/87) are the common DIN layout — confirm against the OEM wiring diagram."
+  source: "DIN 72552 terminal numbers are a common convention; confirm the actual socket with the OEM wiring diagram"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram / relay socket legend (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.no_resistance_live
+steps:
+- key: coil_resistance
+  instruction_en: "Remove the relay and measure the resistance across the coil terminals (85–86)."
+  instruction_fr: "Déposez le relais et mesurez la résistance aux bornes de la bobine (85–86)."
+  ignition: "off"
+  meter_setup_en: "Multimeter: resistance (Ω), 85 to 86."
+  meter_setup_fr: "Multimètre : résistance (Ω), 85 vers 86."
+  measurement:
+    key: coil_resistance
+    name_en: "Relay coil resistance"
+    name_fr: "Résistance de la bobine du relais"
+    quantity: resistance
+    unit: "Ω"
+    expected:
+      value: {min: 40, max: 200}
+      source: "Common 24 V relay coil range; confirm the exact value with the OEM service data"
+      verification: workshop_experience
+- key: contact_supply
+  instruction_en: "With the relay socket live (ignition as required), measure the voltage at the contact common (30)."
+  instruction_fr: "Socle de relais sous tension (contact selon besoin), mesurez la tension au commun du contact (30)."
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, terminal 30 to ground."
+  meter_setup_fr: "Multimètre : tension continue, borne 30 vers masse."
+  measurement:
+    key: contact_supply
+    name_en: "Voltage at the contact common (30)"
+    name_fr: "Tension au commun du contact (30)"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 22.0, max: 29.0}
+      source: "Typical 24 V feed to the relay contact; confirm against the OEM service data"
+      verification: workshop_experience
+rules:
+- key: coil_open_or_short
+  measurement: coil_resistance
+  condition: out_of_range
+  severity: warning
+  conclusion_en: >-
+    The relay coil resistance is outside the expected range: the coil may be open or shorted — compare with a known
+    good relay and check the socket before replacing parts.
+  conclusion_fr: >-
+    La résistance de la bobine du relais est hors plage : la bobine peut être ouverte ou en court-circuit —
+    comparez avec un relais connu bon et contrôlez le socle avant de remplacer une pièce.
+- key: no_contact_supply
+  measurement: contact_supply
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The contact common has low or no voltage: check the feed fuse and wiring to terminal 30 before replacing parts.
+  conclusion_fr: >-
+    Le commun du contact a une tension basse ou nulle : contrôlez le fusible d'alimentation et le câblage vers la
+    borne 30 avant de remplacer une pièce.
+summary_ok_en: >-
+  The coil resistance and the contact feed are within the expected ranges. Confirm the relay switches its output
+  under load before replacing parts.
+summary_ok_fr: >-
+  La résistance de la bobine et l'alimentation du contact sont dans les plages attendues. Confirmez que le relais
+  commute sa sortie en charge avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

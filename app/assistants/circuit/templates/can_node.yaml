@@ -1,0 +1,128 @@
+schema_version: 1
+key: can_node
+category: network
+signal_kind: can
+component_en: CAN node — termination and bus voltages
+component_fr: Nœud CAN — terminaison et tensions de bus
+description_en: >-
+  Guided check of a J1939 CAN segment: termination resistance across CAN-H/CAN-L with the power off (two 120 Ω
+  terminators in parallel read about 60 Ω), and the CAN-H and CAN-L idle voltages with the ignition on. Readings
+  only — nothing is transmitted (listen-only).
+description_fr: >-
+  Contrôle guidé d'un segment CAN J1939 : résistance de terminaison entre CAN-H/CAN-L hors tension (deux bouchons
+  de 120 Ω en parallèle donnent environ 60 Ω), puis tensions de repos CAN-H et CAN-L contact mis. Mesures
+  uniquement — rien n'est transmis (écoute seule).
+related_spn: null
+wires:
+- {role: can_h, label_en: "CAN-H", label_fr: "CAN-H"}
+- {role: can_l, label_en: "CAN-L", label_fr: "CAN-L"}
+connector_pinout:
+  value: "CAN-H / CAN-L pins depend on the connector — confirm against the OEM wiring diagram (e.g. 9-pin Deutsch C/D)."
+  source: "No verified source yet — verify with the OEM wiring diagram / service documentation"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram for the J1939 backbone and terminators (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.no_resistance_live
+steps:
+- key: termination
+  instruction_en: >-
+    With the ignition off and everything at rest, measure the resistance between CAN-H and CAN-L at the diagnostic
+    connector. A healthy backbone with two terminators reads about 60 Ω.
+  instruction_fr: >-
+    Contact coupé et tout au repos, mesurez la résistance entre CAN-H et CAN-L au connecteur de diagnostic. Un bus
+    sain avec deux bouchons donne environ 60 Ω.
+  ignition: "off"
+  meter_setup_en: "Multimeter: resistance (Ω), CAN-H to CAN-L."
+  meter_setup_fr: "Multimètre : résistance (Ω), CAN-H vers CAN-L."
+  measurement:
+    key: termination
+    name_en: "Termination resistance (CAN-H to CAN-L)"
+    name_fr: "Résistance de terminaison (CAN-H vers CAN-L)"
+    quantity: resistance
+    unit: "Ω"
+    expected:
+      value: {min: 50, max: 70, nominal: 60}
+      source: "Two 120 Ω terminators in parallel ≈ 60 Ω (J1939 physical layer); confirm the segment layout"
+      verification: workshop_experience
+- key: can_h_idle
+  instruction_en: "Ignition on, measure the idle voltage of CAN-H against a good ground."
+  instruction_fr: "Contact mis, mesurez la tension de repos de CAN-H par rapport à une bonne masse."
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, CAN-H to ground."
+  meter_setup_fr: "Multimètre : tension continue, CAN-H vers masse."
+  measurement:
+    key: can_h_voltage
+    name_en: "CAN-H idle voltage"
+    name_fr: "Tension de repos CAN-H"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 2.0, max: 3.5, nominal: 2.5}
+      source: "High-speed CAN recessive level is near 2.5 V; confirm with the OEM service data"
+      verification: workshop_experience
+- key: can_l_idle
+  instruction_en: "Ignition on, measure the idle voltage of CAN-L against the same ground."
+  instruction_fr: "Contact mis, mesurez la tension de repos de CAN-L par rapport à la même masse."
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, CAN-L to ground."
+  meter_setup_fr: "Multimètre : tension continue, CAN-L vers masse."
+  measurement:
+    key: can_l_voltage
+    name_en: "CAN-L idle voltage"
+    name_fr: "Tension de repos CAN-L"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 2.0, max: 3.0, nominal: 2.5}
+      source: "High-speed CAN recessive level is near 2.5 V; confirm with the OEM service data"
+      verification: workshop_experience
+rules:
+- key: termination_open
+  measurement: termination
+  condition: above_max
+  severity: warning
+  conclusion_en: >-
+    The termination reads higher than about 60 Ω: a terminator may be missing or a backbone wire open — check the
+    terminators and the backbone wiring before replacing parts.
+  conclusion_fr: >-
+    La terminaison est supérieure à environ 60 Ω : un bouchon peut manquer ou un fil de dorsale être coupé —
+    contrôlez les bouchons et le câblage de la dorsale avant de remplacer une pièce.
+- key: termination_short
+  measurement: termination
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The termination reads much lower than 60 Ω: CAN-H and CAN-L may be shorted together or an extra terminator is
+    present — check the wiring before replacing parts.
+  conclusion_fr: >-
+    La terminaison est très inférieure à 60 Ω : CAN-H et CAN-L peuvent être en court-circuit ou un bouchon
+    supplémentaire est présent — contrôlez le câblage avant de remplacer une pièce.
+- key: can_h_bad
+  measurement: can_h_voltage
+  condition: out_of_range
+  severity: warning
+  conclusion_en: >-
+    The CAN-H idle voltage is outside the expected window: check CAN-H for a short to supply or ground and the bus
+    wiring before replacing parts.
+  conclusion_fr: >-
+    La tension de repos CAN-H est hors de la plage attendue : vérifiez CAN-H contre un court-circuit à
+    l'alimentation ou à la masse, ainsi que le câblage du bus, avant de remplacer une pièce.
+- key: can_l_bad
+  measurement: can_l_voltage
+  condition: out_of_range
+  severity: warning
+  conclusion_en: >-
+    The CAN-L idle voltage is outside the expected window: check CAN-L for a short to supply or ground and the bus
+    wiring before replacing parts.
+  conclusion_fr: >-
+    La tension de repos CAN-L est hors de la plage attendue : vérifiez CAN-L contre un court-circuit à
+    l'alimentation ou à la masse, ainsi que le câblage du bus, avant de remplacer une pièce.
+summary_ok_en: >-
+  The termination and the CAN-H/CAN-L idle voltages are within the expected ranges for a healthy segment. Look at
+  which ECUs answer on the bus before replacing parts.
+summary_ok_fr: >-
+  La terminaison et les tensions de repos CAN-H/CAN-L sont dans les plages attendues pour un segment sain.
+  Regardez quels calculateurs répondent sur le bus avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

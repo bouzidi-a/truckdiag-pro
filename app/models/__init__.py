@@ -4,6 +4,7 @@ from app.models.app_meta import AppMeta
 from app.models.audit import AuditLog, AuditLogImmutableError
 from app.models.base import Base
 from app.models.can_log import CanLog
+from app.models.circuit_test import CircuitTest
 from app.models.connection import AdapterCableRow, ConnectionProfile, ConnectionTest, DiagnosticConnectorRow
 from app.models.dtc_reading import DtcReading
 from app.models.ecu import Ecu
@@ -27,6 +28,7 @@ __all__ = [
     "AuditLogImmutableError",
     "Base",
     "CanLog",
+    "CircuitTest",
     "ConnectionProfile",
     "ConnectionTest",
     "DiagnosticConnectorRow",

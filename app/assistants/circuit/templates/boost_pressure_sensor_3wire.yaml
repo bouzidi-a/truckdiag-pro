@@ -1,0 +1,177 @@
+# TruckDiag Pro circuit template (stage 10). Data only (safe YAML, no code).
+# No invented data: numeric expectations are typical workshop values and must be confirmed with the OEM service
+# data (verification: requires_oem_verification / workshop_experience). Schema: app/assistants/circuit/schema.py.
+# Wording rule: a summary never states a part is defective; it proposes the next verification.
+schema_version: 1
+key: boost_pressure_sensor_3wire
+category: sensor
+signal_kind: analog_voltage
+component_en: Boost (intake manifold) pressure sensor — 3-wire analog
+component_fr: Capteur de pression de suralimentation (collecteur) — analogique 3 fils
+description_en: >-
+  Guided electrical test of a 3-wire analog pressure sensor: 5 V reference, ground and signal. The spec §8
+  example. Readings only — nothing is written to any ECU.
+description_fr: >-
+  Test électrique guidé d'un capteur de pression analogique 3 fils : référence 5 V, masse et signal. Exemple du
+  §8 du cahier des charges. Mesures uniquement — rien n'est écrit dans un calculateur.
+related_spn: 102
+related_spns: [102, 1127]
+wires:
+- {role: reference, label_en: "5 V reference", label_fr: "Référence 5 V"}
+- {role: ground, label_en: "Sensor ground", label_fr: "Masse capteur"}
+- {role: signal, label_en: "Signal", label_fr: "Signal"}
+connector_pinout:
+  value: "Pin-out not confirmed — identify reference / ground / signal from the OEM wiring diagram before probing."
+  source: "No verified source yet — verify with the OEM wiring diagram / service documentation"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram for the boost-pressure sensor circuit (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.back_probe
+- circuit.safety.no_resistance_live
+steps:
+- key: secure
+  instruction_en: "Secure the vehicle and switch the ignition off before opening the connector."
+  instruction_fr: "Immobilisez le véhicule et coupez le contact avant d'ouvrir le connecteur."
+  safety_en: "Parking brake applied, wheels chocked, area clear."
+  safety_fr: "Frein de stationnement serré, roues calées, zone dégagée."
+  ignition: "off"
+- key: battery
+  instruction_en: "With the ignition on, measure the vehicle battery voltage as a reference for the readings below."
+  instruction_fr: "Contact mis, mesurez la tension de la batterie comme référence pour les mesures ci-dessous."
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts."
+  meter_setup_fr: "Multimètre : tension continue."
+  measurement:
+    key: battery_voltage
+    name_en: "Battery voltage (ignition on)"
+    name_fr: "Tension batterie (contact mis)"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 23.5, max: 29.0, nominal: 27.0}
+      source: "Typical 24 V heavy-truck system, key-on; confirm against the OEM service data"
+      verification: workshop_experience
+- key: reference
+  instruction_en: >-
+    With the ignition on and the sensor connector back-probed, measure the reference voltage between the reference
+    wire and the sensor ground.
+  instruction_fr: >-
+    Contact mis, connecteur capteur rétro-sondé, mesurez la tension de référence entre le fil de référence et la
+    masse capteur.
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, reference wire to sensor ground."
+  meter_setup_fr: "Multimètre : tension continue, fil de référence vers masse capteur."
+  measurement:
+    key: reference_voltage
+    name_en: "5 V reference at the sensor connector"
+    name_fr: "Référence 5 V au connecteur capteur"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 4.75, max: 5.25, nominal: 5.0}
+      source: "Typical 5 V sensor reference; confirm the exact value with the OEM service data"
+      verification: requires_oem_verification
+- key: ground_drop
+  instruction_en: >-
+    With the ignition on, measure the voltage drop between the sensor ground at the connector and the battery
+    negative. A low value means a good ground.
+  instruction_fr: >-
+    Contact mis, mesurez la chute de tension entre la masse capteur au connecteur et le moins batterie. Une valeur
+    faible indique une bonne masse.
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, sensor ground to battery negative."
+  meter_setup_fr: "Multimètre : tension continue, masse capteur vers moins batterie."
+  measurement:
+    key: ground_drop
+    name_en: "Ground voltage drop"
+    name_fr: "Chute de tension de masse"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {max: 0.1, nominal: 0.0}
+      source: "Common workshop limit for a sensor ground voltage drop; confirm against the OEM service data"
+      verification: workshop_experience
+- key: signal
+  instruction_en: >-
+    With the ignition on and the engine off (manifold at atmospheric pressure), measure the signal voltage between
+    the signal wire and the sensor ground.
+  instruction_fr: >-
+    Contact mis, moteur arrêté (collecteur à la pression atmosphérique), mesurez la tension du signal entre le fil
+    de signal et la masse capteur.
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, signal wire to sensor ground."
+  meter_setup_fr: "Multimètre : tension continue, fil de signal vers masse capteur."
+  measurement:
+    key: signal_voltage
+    name_en: "Signal voltage at atmospheric pressure"
+    name_fr: "Tension du signal à la pression atmosphérique"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 0.4, max: 1.2, nominal: 0.5}
+      source: "Typical key-on, engine-off output of an analog boost sensor; confirm with the OEM service data"
+      verification: requires_oem_verification
+- key: compare_gauge
+  instruction_en: >-
+    Compare the live boost reading with a mechanical gauge where one can be fitted, and check the signal wire for a
+    short to supply or to ground.
+  instruction_fr: >-
+    Comparez la valeur de suralimentation en direct avec un manomètre mécanique si possible, et vérifiez le fil de
+    signal contre un court-circuit vers l'alimentation ou la masse.
+  ignition: "running"
+rules:
+- key: reference_low
+  measurement: reference_voltage
+  condition: below_min
+  severity: critical
+  conclusion_en: >-
+    The 5 V reference measured below the expected value at the sensor connector: the reference circuit may be open
+    or the ECU output not present — check the wiring between the ECU and the connector, and the ECU connector,
+    before replacing the sensor.
+  conclusion_fr: >-
+    La référence 5 V mesurée est inférieure à la valeur attendue au connecteur capteur : le circuit de référence
+    peut être ouvert ou la sortie du calculateur absente — contrôlez le câblage entre le calculateur et le
+    connecteur, ainsi que le connecteur du calculateur, avant de remplacer une pièce.
+- key: ground_drop_high
+  measurement: ground_drop
+  condition: above_max
+  severity: warning
+  conclusion_en: >-
+    The ground voltage drop is higher than expected: the sensor ground circuit has resistance — check the ground
+    wire, the connector pins and the ECU ground before replacing the sensor.
+  conclusion_fr: >-
+    La chute de tension de masse est plus élevée que prévu : le circuit de masse du capteur présente une
+    résistance — contrôlez le fil de masse, les broches du connecteur et la masse du calculateur avant de
+    remplacer une pièce.
+- key: signal_shorted_supply
+  measurement: signal_voltage
+  condition: above_max
+  severity: warning
+  conclusion_en: >-
+    The signal voltage is higher than expected and close to the supply: the signal wire may be shorted to the
+    reference/supply, or the sensor output is high — check the signal wire for a short to supply, and the sensor,
+    before replacing parts.
+  conclusion_fr: >-
+    La tension du signal est plus élevée que prévu et proche de l'alimentation : le fil de signal peut être en
+    court-circuit avec la référence/alimentation, ou la sortie du capteur est haute — vérifiez le fil de signal
+    contre un court-circuit vers l'alimentation, ainsi que le capteur, avant de remplacer une pièce.
+- key: signal_low
+  measurement: signal_voltage
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The signal voltage is lower than expected: the signal wire may be shorted to ground or open — check the signal
+    wire and the sensor connector before replacing parts.
+  conclusion_fr: >-
+    La tension du signal est inférieure à la valeur attendue : le fil de signal peut être en court-circuit avec la
+    masse ou ouvert — contrôlez le fil de signal et le connecteur du capteur avant de remplacer une pièce.
+summary_ok_en: >-
+  All measured values are within the expected ranges for this circuit. The sensor supply, ground and signal read
+  as expected — look elsewhere (live data trend, mechanical check, related circuits) before replacing parts.
+summary_ok_fr: >-
+  Toutes les valeurs mesurées sont dans les plages attendues pour ce circuit. L'alimentation, la masse et le
+  signal du capteur sont conformes — cherchez ailleurs (tendance des données en direct, contrôle mécanique,
+  circuits liés) avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

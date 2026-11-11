@@ -10,12 +10,14 @@ from PySide6.QtWidgets import QApplication
 
 from app import APP_NAME, __version__
 from app.core import paths
+from app.assistants.circuit.loader import CircuitTemplateLibrary
 from app.profiles.loader import ProfileLibrary
 from app.core.config import load_settings
 from app.core.context import AppContext
 from app.core.logging_setup import setup_logging
 from app.i18n import set_language
 from app.services.audit import AuditCategory, AuditService
+from app.services.circuit_service import CircuitService
 from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
 from app.services.knowledge_base import KnowledgeBase
@@ -48,6 +50,8 @@ def create_context() -> AppContext:
     connection = ConnectionManager(audit, db, data)
     snapshots = ScanSnapshotService(db, audit)
     profile_library = ProfileLibrary(data)
+    sessions = SessionService(db, audit, snapshots)
+    circuit_library = CircuitTemplateLibrary(data)
     return AppContext(
         data_dir=data,
         settings_path=settings_file,
@@ -60,8 +64,9 @@ def create_context() -> AppContext:
         knowledge=knowledge,
         snapshots=snapshots,
         training=TrainingService(connection, db, audit),
-        sessions=SessionService(db, audit, snapshots),
+        sessions=sessions,
         profiles_lib=ProfileService(db, audit, profile_library),
+        circuits=CircuitService(db, audit, circuit_library, sessions),
     )
 
 

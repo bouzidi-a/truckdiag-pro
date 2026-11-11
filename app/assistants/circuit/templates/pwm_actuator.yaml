@@ -1,0 +1,102 @@
+schema_version: 1
+key: pwm_actuator
+category: actuator
+signal_kind: pwm
+component_en: PWM actuator — proportional valve / turbo actuator
+component_fr: Actionneur PWM — vanne proportionnelle / actionneur de turbo
+description_en: >-
+  Guided test of a pulse-width-modulated actuator: coil resistance, supply, and the average control voltage and
+  duty cycle read while the engine runs. Readings only — the ECU drives the actuator, not this app.
+description_fr: >-
+  Test guidé d'un actionneur à modulation de largeur d'impulsion : résistance de la bobine, alimentation, et
+  tension moyenne de commande et rapport cyclique lus moteur tournant. Mesures uniquement — c'est le calculateur
+  qui pilote l'actionneur, pas cette application.
+related_spn: null
+wires:
+- {role: supply, label_en: "Supply (high side)", label_fr: "Alimentation (côté haut)"}
+- {role: return, label_en: "PWM control (low side)", label_fr: "Commande PWM (côté bas)"}
+connector_pinout:
+  value: "Pin-out not confirmed — identify the supply and PWM control wires from the OEM wiring diagram."
+  source: "No verified source yet — verify with the OEM wiring diagram / service documentation"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram for the PWM actuator circuit (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.no_resistance_live
+- circuit.safety.moving_parts
+steps:
+- key: coil_resistance
+  instruction_en: "Ignition off, actuator disconnected, measure the resistance across the control coil."
+  instruction_fr: "Contact coupé, actionneur débranché, mesurez la résistance de la bobine de commande."
+  ignition: "off"
+  meter_setup_en: "Multimeter: resistance (Ω), across the coil."
+  meter_setup_fr: "Multimètre : résistance (Ω), aux bornes de la bobine."
+  measurement:
+    key: coil_resistance
+    name_en: "Coil resistance"
+    name_fr: "Résistance de la bobine"
+    quantity: resistance
+    unit: "Ω"
+    expected:
+      value: {min: 2, max: 60}
+      source: "Common PWM actuator coil range; confirm the exact value with the OEM service data"
+      verification: requires_oem_verification
+- key: duty
+  instruction_en: >-
+    Reconnect, start the engine, and read the duty cycle of the control (low-side) wire with a meter that measures
+    duty; it should change with the ECU's demand.
+  instruction_fr: >-
+    Rebranchez, démarrez le moteur et lisez le rapport cyclique du fil de commande (côté bas) avec un appareil qui
+    mesure le rapport cyclique ; il doit varier avec la demande du calculateur.
+  ignition: "running"
+  meter_setup_en: "Multimeter: duty cycle (%), on the control wire."
+  meter_setup_fr: "Multimètre : rapport cyclique (%), sur le fil de commande."
+  measurement:
+    key: duty_cycle
+    name_en: "Control duty cycle (engine running)"
+    name_fr: "Rapport cyclique de commande (moteur tournant)"
+    quantity: duty
+    unit: "%"
+    expected:
+      value: {min: 2, max: 98}
+      source: "A live duty between the end stops shows the ECU is driving the actuator; confirm with the OEM data"
+      verification: workshop_experience
+rules:
+- key: coil_open_or_short
+  measurement: coil_resistance
+  condition: out_of_range
+  severity: warning
+  conclusion_en: >-
+    The coil resistance is outside the expected range: the actuator coil or wiring may be open or shorted — check
+    the actuator and harness before replacing parts.
+  conclusion_fr: >-
+    La résistance de la bobine est hors plage : la bobine de l'actionneur ou le câblage peut être ouvert ou en
+    court-circuit — contrôlez l'actionneur et le faisceau avant de remplacer une pièce.
+- key: duty_stuck_low
+  measurement: duty_cycle
+  condition: below_min
+  severity: informational
+  conclusion_en: >-
+    The duty cycle sits at its low end: the ECU may not be commanding the actuator, or the control wire is open —
+    check the control wire and the live demand before replacing parts.
+  conclusion_fr: >-
+    Le rapport cyclique reste au minimum : le calculateur ne commande peut-être pas l'actionneur, ou le fil de
+    commande est ouvert — contrôlez le fil de commande et la demande en direct avant de remplacer une pièce.
+- key: duty_stuck_high
+  measurement: duty_cycle
+  condition: above_max
+  severity: informational
+  conclusion_en: >-
+    The duty cycle sits at its high end: check the control wire for a short to ground and the live demand before
+    replacing parts.
+  conclusion_fr: >-
+    Le rapport cyclique reste au maximum : vérifiez le fil de commande contre un court-circuit à la masse et la
+    demande en direct avant de remplacer une pièce.
+summary_ok_en: >-
+  The coil resistance and the live duty cycle are within the expected ranges. Confirm the actuator moves as the
+  demand changes before replacing parts.
+summary_ok_fr: >-
+  La résistance de la bobine et le rapport cyclique en direct sont dans les plages attendues. Confirmez que
+  l'actionneur bouge quand la demande change avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

@@ -31,6 +31,7 @@ from app.core.logging_setup import set_level
 from app.gui.design.glass import GlassBackdrop, Sidebar
 from app.gui.design.motion import fade_in
 from app.gui.pages.connection_page import ConnectionPage
+from app.gui.tabs.circuit_assistant_tab import CircuitAssistantTab
 from app.gui.tabs.dashboard_tab import DashboardTab
 from app.gui.tabs.fault_codes_tab import FaultCodesTab
 from app.gui.tabs.graphs_tab import GraphsTab
@@ -117,6 +118,8 @@ class MainWindow(QMainWindow):
                 widget = TestPlanTab(context.sessions, context.connection, context.knowledge, context.profiles_lib)
             elif key == "vehicle_profile":
                 widget = VehicleProfileTab(context.profiles_lib, context.connection)
+            elif key == "circuit_assistant":
+                widget = CircuitAssistantTab(context.circuits, context.sessions, context.connection, self.hub)
             elif key == "fault_codes":
                 widget = FaultCodesTab(
                     context.connection, context.knowledge, context.snapshots, lambda: self.context.settings
@@ -126,6 +129,11 @@ class MainWindow(QMainWindow):
             self.tab_widgets[key] = widget
             self.tabs.addTab(widget, "")
         self.tabs.tabBar().hide()
+
+        # Stage 10: "test this circuit" on a fault detail opens the circuit assistant on a matching template.
+        fault_tab = self.tab_widgets["fault_codes"]
+        if isinstance(fault_tab, FaultCodesTab):
+            fault_tab.on_test_circuit = self._open_circuit_for_spn
 
         self.sidebar = Sidebar()
         for group, items in NAV_GROUPS:
@@ -194,6 +202,11 @@ class MainWindow(QMainWindow):
 
     def _on_sidebar_changed(self, key: str) -> None:
         self.tabs.setCurrentWidget(self.tab_widgets[key])
+
+    def _open_circuit_for_spn(self, spn: int, fmi: int | None = None) -> None:
+        circuit_tab = self.tab_widgets["circuit_assistant"]
+        if isinstance(circuit_tab, CircuitAssistantTab) and circuit_tab.start_for_spn(spn, fmi):
+            self.tabs.setCurrentWidget(circuit_tab)
 
     def _on_page_changed(self, index: int) -> None:
         key = TAB_SPECS[index][0]

@@ -1,0 +1,98 @@
+schema_version: 1
+key: solenoid_valve
+category: actuator
+signal_kind: resistance
+component_en: Solenoid valve — on/off actuator
+component_fr: Électrovanne — actionneur tout ou rien
+description_en: >-
+  Guided test of an on/off solenoid: coil resistance, supply at the connector and the voltage drop across the
+  control (low) side. Readings only — the ECU is not commanded.
+description_fr: >-
+  Test guidé d'une électrovanne tout ou rien : résistance de la bobine, alimentation au connecteur et chute de
+  tension côté commande (bas). Mesures uniquement — le calculateur n'est pas commandé.
+related_spn: null
+wires:
+- {role: supply, label_en: "Supply (high side)", label_fr: "Alimentation (côté haut)"}
+- {role: return, label_en: "Control / return (low side)", label_fr: "Commande / retour (côté bas)"}
+connector_pinout:
+  value: "Pin-out not confirmed — identify the supply and control wires from the OEM wiring diagram before probing."
+  source: "No verified source yet — verify with the OEM wiring diagram / service documentation"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram for the solenoid control circuit (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.no_resistance_live
+- circuit.safety.moving_parts
+steps:
+- key: secure
+  instruction_en: "Switch the ignition off and disconnect the solenoid before measuring its resistance."
+  instruction_fr: "Coupez le contact et débranchez l'électrovanne avant de mesurer sa résistance."
+  ignition: "off"
+  safety_en: "Some solenoids move air, fuel or hydraulics: keep clear of the mechanism it drives."
+  safety_fr: "Certaines électrovannes commandent l'air, le carburant ou l'hydraulique : restez à l'écart du mécanisme."
+- key: coil_resistance
+  instruction_en: "Measure the resistance across the solenoid coil terminals."
+  instruction_fr: "Mesurez la résistance aux bornes de la bobine de l'électrovanne."
+  ignition: "off"
+  meter_setup_en: "Multimeter: resistance (Ω), across the coil."
+  meter_setup_fr: "Multimètre : résistance (Ω), aux bornes de la bobine."
+  measurement:
+    key: coil_resistance
+    name_en: "Coil resistance"
+    name_fr: "Résistance de la bobine"
+    quantity: resistance
+    unit: "Ω"
+    expected:
+      value: {min: 5, max: 100}
+      source: "Common 24 V solenoid coil range; confirm the exact value with the OEM service data"
+      verification: requires_oem_verification
+- key: supply
+  instruction_en: >-
+    Reconnect the solenoid, ignition on, and measure the supply voltage at the high-side wire against a good
+    ground.
+  instruction_fr: >-
+    Rebranchez l'électrovanne, contact mis, et mesurez la tension d'alimentation du fil côté haut par rapport à
+    une bonne masse.
+  ignition: "on"
+  meter_setup_en: "Multimeter: DC volts, supply wire to a good ground."
+  meter_setup_fr: "Multimètre : tension continue, fil d'alimentation vers une bonne masse."
+  measurement:
+    key: supply_voltage
+    name_en: "Supply voltage at the connector"
+    name_fr: "Tension d'alimentation au connecteur"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 22.0, max: 29.0}
+      source: "Typical 24 V switched supply; confirm against the OEM service data"
+      verification: workshop_experience
+rules:
+- key: coil_open_or_short
+  measurement: coil_resistance
+  condition: out_of_range
+  severity: warning
+  conclusion_en: >-
+    The coil resistance is outside the expected range: the solenoid coil or its wiring may be open or shorted —
+    check the coil and the harness before replacing parts.
+  conclusion_fr: >-
+    La résistance de la bobine est hors plage : la bobine ou son câblage peut être ouvert ou en court-circuit —
+    contrôlez la bobine et le faisceau avant de remplacer une pièce.
+- key: no_supply
+  measurement: supply_voltage
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The supply voltage is low or absent at the connector: check the supply fuse, relay and wiring to the solenoid
+    before replacing parts.
+  conclusion_fr: >-
+    La tension d'alimentation est basse ou absente au connecteur : contrôlez le fusible d'alimentation, le relais
+    et le câblage vers l'électrovanne avant de remplacer une pièce.
+summary_ok_en: >-
+  The coil resistance and the supply are within the expected ranges. The actuator cannot be commanded from this
+  listen-only app — confirm its operation with the OEM actuator test before replacing parts.
+summary_ok_fr: >-
+  La résistance de la bobine et l'alimentation sont dans les plages attendues. L'actionneur ne peut pas être
+  commandé depuis cette application en écoute seule — confirmez son fonctionnement avec le test d'actionneur du
+  constructeur avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

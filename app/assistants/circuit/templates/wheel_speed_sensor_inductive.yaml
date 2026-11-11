@@ -1,0 +1,98 @@
+schema_version: 1
+key: wheel_speed_sensor_inductive
+category: sensor
+signal_kind: frequency
+component_en: Wheel-speed sensor — inductive (ABS/EBS)
+component_fr: Capteur de vitesse de roue — inductif (ABS/EBS)
+description_en: >-
+  Guided test of a passive inductive wheel-speed sensor: coil resistance, and the AC signal voltage produced when
+  the wheel is turned by hand. Readings only.
+description_fr: >-
+  Test guidé d'un capteur de vitesse de roue inductif passif : résistance de la bobine et tension alternative
+  produite en tournant la roue à la main. Mesures uniquement.
+related_spn: 904
+related_spns: [904, 905]
+wires:
+- {role: signal, label_en: "Coil +", label_fr: "Bobine +"}
+- {role: return, label_en: "Coil −", label_fr: "Bobine −"}
+connector_pinout:
+  value: "Pin-out not confirmed — identify the two coil wires from the OEM wiring diagram before probing."
+  source: "No verified source yet — verify with the OEM wiring diagram / service documentation"
+  verification: requires_oem_verification
+wiring_diagram_reference: "OEM wiring diagram for the ABS/EBS wheel-speed sensor (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.raised_wheel
+- circuit.safety.no_resistance_live
+steps:
+- key: secure
+  instruction_en: "Secure the vehicle, raise the wheel to be tested safely on a stand, ignition off, sensor disconnected."
+  instruction_fr: "Immobilisez le véhicule, levez la roue à tester en sécurité sur chandelle, contact coupé, capteur débranché."
+  ignition: "off"
+  safety_en: "Support the axle on a stand; chock the other wheels."
+  safety_fr: "Soutenez l'essieu sur chandelle ; calez les autres roues."
+- key: coil_resistance
+  instruction_en: "Measure the resistance across the sensor coil."
+  instruction_fr: "Mesurez la résistance aux bornes de la bobine du capteur."
+  ignition: "off"
+  meter_setup_en: "Multimeter: resistance (Ω), across the two coil pins."
+  meter_setup_fr: "Multimètre : résistance (Ω), entre les deux broches de la bobine."
+  measurement:
+    key: coil_resistance
+    name_en: "Coil resistance"
+    name_fr: "Résistance de la bobine"
+    quantity: resistance
+    unit: "Ω"
+    expected:
+      value: {min: 800, max: 2500}
+      source: "Common inductive wheel-speed coil range; confirm with the OEM service data"
+      verification: requires_oem_verification
+- key: ac_signal
+  instruction_en: >-
+    Set the meter to AC volts and turn the wheel by hand at about one revolution per second while reading the
+    signal; an inductive sensor produces an AC voltage that rises with speed.
+  instruction_fr: >-
+    Réglez le multimètre en tension alternative et tournez la roue à la main à environ un tour par seconde en
+    lisant le signal ; un capteur inductif produit une tension alternative qui augmente avec la vitesse.
+  ignition: "off"
+  meter_setup_en: "Multimeter: AC volts, across the two coil pins."
+  meter_setup_fr: "Multimètre : tension alternative, entre les deux broches de la bobine."
+  measurement:
+    key: ac_output
+    name_en: "AC output when turning the wheel by hand"
+    name_fr: "Sortie alternative en tournant la roue à la main"
+    quantity: voltage
+    unit: "V AC"
+    expected:
+      value: {min: 0.1}
+      source: "Any clear AC output indicates the coil and target produce a signal; confirm with the OEM service data"
+      verification: workshop_experience
+rules:
+- key: coil_open_or_short
+  measurement: coil_resistance
+  condition: out_of_range
+  severity: warning
+  conclusion_en: >-
+    The coil resistance is outside the expected range: the coil or its wiring may be open or shorted — check the
+    sensor and the harness to the ECU before replacing parts.
+  conclusion_fr: >-
+    La résistance de la bobine est hors plage : la bobine ou son câblage peut être ouvert ou en court-circuit —
+    contrôlez le capteur et le faisceau jusqu'au calculateur avant de remplacer une pièce.
+- key: no_ac
+  measurement: ac_output
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    No clear AC voltage was produced when turning the wheel: check the air gap to the tone ring, the tone ring
+    condition and the sensor before replacing parts.
+  conclusion_fr: >-
+    Aucune tension alternative nette n'est produite en tournant la roue : contrôlez l'entrefer avec la couronne,
+    l'état de la couronne et le capteur avant de remplacer une pièce.
+summary_ok_en: >-
+  The coil resistance and the AC output are within the expected ranges. Check the air gap and compare the live
+  wheel speeds across the axle before replacing parts.
+summary_ok_fr: >-
+  La résistance de la bobine et la sortie alternative sont dans les plages attendues. Contrôlez l'entrefer et
+  comparez les vitesses de roue en direct sur l'essieu avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

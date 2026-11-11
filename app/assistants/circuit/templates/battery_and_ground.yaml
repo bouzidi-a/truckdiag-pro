@@ -1,0 +1,117 @@
+schema_version: 1
+key: battery_and_ground
+category: power
+signal_kind: power
+component_en: Battery and ground circuit
+component_fr: Circuit batterie et masses
+description_en: >-
+  Guided test of the vehicle's power base: battery rest voltage, voltage during cranking, and the voltage drop on
+  the main ground while cranking. Readings only.
+description_fr: >-
+  Test guidé de la base d'alimentation du véhicule : tension de repos des batteries, tension pendant le démarrage
+  et chute de tension sur la masse principale au démarrage. Mesures uniquement.
+related_spn: 168
+related_spns: [168, 158]
+wires:
+- {role: supply, label_en: "Battery positive", label_fr: "Plus batterie"}
+- {role: ground, label_en: "Battery negative / chassis ground", label_fr: "Moins batterie / masse châssis"}
+connector_pinout:
+  value: "Measured directly at the batteries and the main ground points — no connector pin-out needed."
+  source: "General electrical practice (measure at the battery posts and main grounds)"
+  verification: workshop_experience
+wiring_diagram_reference: "OEM wiring diagram for the battery, main switch and ground points (owner to add the reference)."
+safety_notes:
+- safety.secure_vehicle
+- circuit.safety.battery
+steps:
+- key: rest_voltage
+  instruction_en: "Ignition off, everything off, measure the voltage across the battery posts (rested)."
+  instruction_fr: "Contact coupé, tout éteint, mesurez la tension aux bornes des batteries (au repos)."
+  ignition: "off"
+  meter_setup_en: "Multimeter: DC volts, across the battery posts."
+  meter_setup_fr: "Multimètre : tension continue, aux bornes des batteries."
+  measurement:
+    key: rest_voltage
+    name_en: "Battery rest voltage"
+    name_fr: "Tension de repos des batteries"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 24.6, max: 27.0, nominal: 25.6}
+      source: "A rested, charged 24 V pair reads about 25.6 V; confirm against the battery specification"
+      verification: workshop_experience
+- key: cranking_voltage
+  instruction_en: "Measure the battery voltage while cranking the engine; it should stay above the minimum."
+  instruction_fr: "Mesurez la tension des batteries pendant le démarrage ; elle doit rester au-dessus du minimum."
+  ignition: "cranking"
+  meter_setup_en: "Multimeter: DC volts (min/peak hold helps), across the battery posts."
+  meter_setup_fr: "Multimètre : tension continue (maintien min/crête utile), aux bornes des batteries."
+  measurement:
+    key: cranking_voltage
+    name_en: "Battery voltage while cranking"
+    name_fr: "Tension des batteries au démarrage"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {min: 20.0}
+      source: "A healthy 24 V system usually stays above ~20 V while cranking; confirm against the OEM service data"
+      verification: workshop_experience
+- key: ground_drop
+  instruction_en: >-
+    Measure the voltage drop between the engine/chassis main ground and the battery negative while cranking. A low
+    value means a good ground.
+  instruction_fr: >-
+    Mesurez la chute de tension entre la masse principale moteur/châssis et le moins batterie pendant le démarrage.
+    Une valeur faible indique une bonne masse.
+  ignition: "cranking"
+  meter_setup_en: "Multimeter: DC volts, main ground to battery negative."
+  meter_setup_fr: "Multimètre : tension continue, masse principale vers moins batterie."
+  measurement:
+    key: ground_drop
+    name_en: "Main ground voltage drop while cranking"
+    name_fr: "Chute de tension de la masse principale au démarrage"
+    quantity: voltage
+    unit: V
+    expected:
+      value: {max: 0.5}
+      source: "Common workshop limit for a main ground drop under load; confirm against the OEM service data"
+      verification: workshop_experience
+rules:
+- key: low_rest
+  measurement: rest_voltage
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The battery rest voltage is low: the batteries may be discharged or ageing — charge and load-test the
+    batteries and check the charging system before replacing parts.
+  conclusion_fr: >-
+    La tension de repos des batteries est basse : les batteries peuvent être déchargées ou fatiguées — chargez et
+    testez les batteries en charge et contrôlez le circuit de charge avant de remplacer une pièce.
+- key: low_cranking
+  measurement: cranking_voltage
+  condition: below_min
+  severity: warning
+  conclusion_en: >-
+    The voltage drops too far while cranking: load-test the batteries and check the main cables and connections
+    before replacing parts.
+  conclusion_fr: >-
+    La tension chute trop pendant le démarrage : testez les batteries en charge et contrôlez les câbles et
+    connexions principaux avant de remplacer une pièce.
+- key: high_ground_drop
+  measurement: ground_drop
+  condition: above_max
+  severity: warning
+  conclusion_en: >-
+    The main ground drop is higher than expected under load: clean and tighten the ground connections and check the
+    cables before replacing parts.
+  conclusion_fr: >-
+    La chute sur la masse principale est plus élevée que prévu en charge : nettoyez et resserrez les connexions de
+    masse et contrôlez les câbles avant de remplacer une pièce.
+summary_ok_en: >-
+  The rest voltage, cranking voltage and ground drop are within the expected ranges. The power base looks sound —
+  look further up the circuit before replacing parts.
+summary_ok_fr: >-
+  La tension de repos, la tension au démarrage et la chute de masse sont dans les plages attendues. La base
+  d'alimentation paraît saine — cherchez plus loin dans le circuit avant de remplacer une pièce.
+summary_incomplete_en: "The circuit test is not complete."
+summary_incomplete_fr: "Le test du circuit n'est pas terminé."

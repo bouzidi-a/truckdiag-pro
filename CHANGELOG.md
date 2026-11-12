@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.13.0] — Stage 12 PDF reports and report search — awaiting owner validation
+## [0.13.0] — Stage 12 PDF reports and report search — validated 2026-11-12
 
 ### Decisions (defaults, owner to confirm)
 - PDF library **ReportLab**; paper size **A4**; report language **chosen per report** (EN/FR), independent of the

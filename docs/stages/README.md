@@ -20,8 +20,8 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | 08 | Vehicle sessions, guided workflow, test plans, repairs | [stage-08-sessions-and-workflow.md](stage-08-sessions-and-workflow.md) | validated |
 | 09 | Vehicle profiles (YAML, incl. connector section), Renault Premium Lander, MAN/Volvo skeletons | [stage-09-vehicle-profiles.md](stage-09-vehicle-profiles.md) | validated |
 | 10 | Circuit Test Assistant | [stage-10-circuit-test-assistant.md](stage-10-circuit-test-assistant.md) | validated |
-| 11 | Air-system and brake assistant | [stage-11-air-brake-assistant.md](stage-11-air-brake-assistant.md) | in progress |
-| 12 | PDF reports and report search | [stage-12-pdf-reports.md](stage-12-pdf-reports.md) | not started |
+| 11 | Air-system and brake assistant | [stage-11-air-brake-assistant.md](stage-11-air-brake-assistant.md) | validated |
+| 12 | PDF reports and report search | [stage-12-pdf-reports.md](stage-12-pdf-reports.md) | in progress |
 | 13 | Release: integration tests, manuals, safety/legal docs, installer | [stage-13-release.md](stage-13-release.md) | not started |
 
 Status values: `not started` → `in progress` → `awaiting owner review` → `validated` (merged to `main`).

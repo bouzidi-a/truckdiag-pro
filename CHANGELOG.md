@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [0.12.0] — Stage 11 Air-system and brake assistant — awaiting owner validation
+## [0.12.0] — Stage 11 Air-system and brake assistant — validated 2026-11-12
 
 ### Decisions (owner, 2026-11-11)
 - Units: **bar** (pressure) and **mm** (stroke) by default, with a **kPa/psi selector in Settings**. Pressures are

@@ -1,0 +1,29 @@
+TruckDiag Pro — Proprietary Software Licence
+Copyright (c) 2026 bouzidi-a. All rights reserved.
+
+This software and its source code are the property of the copyright holder and
+are provided for the holder's own use and for users authorised by the holder.
+
+You may NOT, without the prior written permission of the copyright holder:
+  - copy, publish, distribute or sublicense the software or its source code;
+  - sell, rent, lease or offer it as a service;
+  - modify, adapt or create derivative works for distribution;
+  - remove or alter this notice.
+
+Third-party components are licensed under their own terms, listed in
+THIRD_PARTY_NOTICES.md; nothing in this licence limits those terms. In
+particular, the Qt libraries used via PySide6 are licensed under the GNU Lesser
+General Public License (LGPL) v3; the application links to them dynamically and
+they can be replaced by the user, as the LGPL requires.
+
+NO WARRANTY. The software is provided "AS IS", without warranty of any kind,
+express or implied, including but not limited to the warranties of
+merchantability and fitness for a particular purpose. The copyright holder is
+not liable for any claim, damage or other liability arising from the software or
+its use. TruckDiag Pro is a diagnostics aid, not a substitute for the vehicle
+manufacturer's service documentation or for a qualified technician's judgement;
+the user is responsible for following the manufacturer's safety procedures.
+
+NOTE (owner decision D14): the final distribution licence is the owner's to set.
+This proprietary notice reflects the project's "private / proprietary" decision
+and may be replaced before public release.

@@ -3,6 +3,34 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [1.0.0] — Stage 13 Release: tests, docs, packaging — awaiting owner validation
+
+### Decisions (defaults, owner to confirm)
+- Packaging **PyInstaller one-folder + Inno Setup**; version **1.0.0**; **unsigned** v1 (SmartScreen warning
+  documented). Distribution licence (D14) is the owner's to finalise — shipped as a proprietary notice for now.
+
+### Added
+- **Definition-of-done integration test** (`tests/integration/test_definition_of_done.py`): one end-to-end pass on
+  the simulator through connect → discover ECUs → DM1/DM2 → live data → record/export → session test plan →
+  circuit and air/brake measurements → PDF (EN/FR) → Renault profile → training isolation. Listen-only throughout.
+- **Safety regression gate** (`tests/safety/`, marker `safety`): transmit guard listen-only, safe wording, DM3
+  pre-condition, air/brake gate, training isolation, "no invented OEM data". The release is blocked if any fails.
+- **Migration upgrade-path** test (base → head stepwise, and fresh up/down) and a lenient **performance** smoke
+  (marker `performance`); a **packaged-app** smoke that launches the built exe (skipped until one is built).
+- **Documentation**: `docs/user-manual.md` (EN + FR), `docs/developer-guide.md` (the six-layer data path and how
+  to extend it), `docs/safety-and-legal.md`, `docs/roadmap.md`, `docs/release-checklist.md`; README refreshed.
+- **Packaging**: `packaging/truckdiag.spec` (PyInstaller one-folder with Qt plugins, seeds, profiles, templates,
+  limits, migrations, language files, report fonts), `packaging/installer.iss` (Inno Setup: Program Files install,
+  Start-menu shortcut, keeps user data unless chosen, licence/notice pages, diagnostics-only wording).
+- `LICENSE` (proprietary, owner to finalise) and `THIRD_PARTY_NOTICES.md` (PySide6/Qt LGPL compliance, etc.).
+
+### Fixed
+- Nothing functional; release hardening only.
+
+### Pending owner / hardware (cannot be automated)
+- Clean-machine install test on a Windows 11 PC without Python; the 30-minute performance run; the real-truck
+  acceptance checklist (`docs/hardware-test-checklist.md`); final licence choice; `v1.0.0` tag after approval.
+
 ## [0.13.0] — Stage 12 PDF reports and report search — validated 2026-11-12
 
 ### Decisions (defaults, owner to confirm)

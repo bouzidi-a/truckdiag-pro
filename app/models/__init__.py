@@ -12,6 +12,7 @@ from app.models.ecu import Ecu
 from app.models.live import LiveParameter, LiveSample, Recording, RecordingMarker
 from app.models.measurement import Measurement
 from app.models.profile import VehicleProfileRow
+from app.models.report import Report
 from app.models.repair import Repair
 from app.models.session import DiagnosticSession
 from app.models.technician import Technician
@@ -46,6 +47,7 @@ __all__ = [
     "Vehicle",
     "WorkflowStep",
     "VehicleProfileRow",
+    "Report",
     "LiveParameter",
     "LiveSample",
     "Recording",

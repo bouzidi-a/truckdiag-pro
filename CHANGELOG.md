@@ -3,6 +3,33 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
+## [0.13.0] — Stage 12 PDF reports and report search — awaiting owner validation
+
+### Decisions (defaults, owner to confirm)
+- PDF library **ReportLab**; paper size **A4**; report language **chosen per report** (EN/FR), independent of the
+  UI language. Workshop identity (name, address, phone, optional logo) entered in **Settings** (D15).
+- A TrueType font is embedded in every PDF (Bitstream Vera, bundled with ReportLab) so French accents render; a
+  fuller DejaVu/Noto family can be dropped into `app/reports/fonts/` for Arabic later (D12).
+
+### Added
+- Report data model and collector (`app/reports/`): gather a session into a language-resolved model, keeping
+  ECU-reported facts, app suggestions and technician entries apart. PDF builder (ReportLab/Platypus): workshop
+  header, vehicle/session, connection, active and previously-active fault tables, before/after comparison,
+  live-data snapshot, measurements, notes, app-suggested next steps, repairs, signature fields, per-page
+  disclaimer and page numbers, and a training watermark on training sessions.
+- `ReportService`: generate → PDF on disk + DB record + file hash; **regenerating creates a new version and never
+  overwrites** an earlier file; reports can be finalized; every generation is audited. The app-generated prose is
+  checked against the wording rules (never asserts a part is defective).
+- `ReportSearch`: find reports by VIN, date range, technician, fault code (SPN/FMI) or a full-text match on the
+  complaint, notes and fault descriptions (SQLite **FTS5**).
+- Reports tab: generate EN/FR, search, open the PDF / its folder / the session, finalize. Workshop-identity and
+  pressure-unit fields added to Settings.
+- Migration `0013` (`reports` + the `reports_fts` FTS5 table). EN + FR strings. `docs/reports.md`.
+
+### Safety
+- The report separates ECU-reported facts, app suggestions and technician conclusions, carries the disclaimer on
+  every page, and watermarks training reports. Finalized reports are immutable (a new version is made instead).
+
 ## [0.12.0] — Stage 11 Air-system and brake assistant — validated 2026-11-12
 
 ### Decisions (owner, 2026-11-11)

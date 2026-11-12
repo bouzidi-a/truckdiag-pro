@@ -13,6 +13,8 @@ from app.services.air_brake_service import AirBrakeService
 from app.services.circuit_service import CircuitService
 from app.services.db import Database
 from app.services.knowledge_base import KnowledgeBase
+from app.services.report_search import ReportSearch
+from app.services.report_service import ReportService
 from app.services.scan_snapshots import ScanSnapshotService
 from app.services.profile_service import ProfileService
 from app.services.session_service import SessionService
@@ -36,3 +38,5 @@ class AppContext:
     profiles_lib: ProfileService  # stage 09: vehicle profiles
     circuits: CircuitService  # stage 10: circuit test assistant
     air_brake: AirBrakeService  # stage 11: air-system and brake assistant
+    reports: ReportService  # stage 12: PDF reports
+    report_search: ReportSearch  # stage 12: report search

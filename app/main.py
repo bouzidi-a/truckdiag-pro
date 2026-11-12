@@ -22,6 +22,8 @@ from app.services.circuit_service import CircuitService
 from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
 from app.services.knowledge_base import KnowledgeBase
+from app.services.report_search import ReportSearch
+from app.services.report_service import ReportService
 from app.services.scan_snapshots import ScanSnapshotService
 from app.services.profile_service import ProfileService
 from app.services.session_service import SessionService
@@ -69,6 +71,8 @@ def create_context() -> AppContext:
         profiles_lib=ProfileService(db, audit, profile_library),
         circuits=CircuitService(db, audit, circuit_library, sessions),
         air_brake=AirBrakeService(db, audit, sessions, connection),
+        reports=ReportService(db, audit, sessions, knowledge, snapshots, data),
+        report_search=ReportSearch(db),
     )
 
 

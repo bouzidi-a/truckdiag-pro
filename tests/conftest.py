@@ -24,6 +24,8 @@ from app.services.profile_service import ProfileService  # noqa: E402
 from app.assistants.circuit.loader import CircuitTemplateLibrary  # noqa: E402
 from app.services.circuit_service import CircuitService  # noqa: E402
 from app.services.air_brake_service import AirBrakeService  # noqa: E402
+from app.services.report_service import ReportService  # noqa: E402
+from app.services.report_search import ReportSearch  # noqa: E402
 
 
 @pytest.fixture
@@ -85,6 +87,8 @@ def context(
         profiles_lib=ProfileService(db, audit, profile_library),
         circuits=CircuitService(db, audit, circuit_library, sessions),
         air_brake=AirBrakeService(db, audit, sessions, connection),
+        reports=ReportService(db, audit, sessions, knowledge, snapshots, data_dir),
+        report_search=ReportSearch(db),
     )
 
 

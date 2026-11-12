@@ -41,6 +41,7 @@ from app.gui.tabs.test_plan_tab import TestPlanTab
 from app.gui.tabs.vehicle_profile_tab import VehicleProfileTab
 from app.gui.tabs.learning_tab import LearningTab
 from app.gui.tabs.placeholder_tab import PlaceholderTab
+from app.gui.tabs.reports_tab import ReportsTab
 from app.gui.tabs.settings_tab import SettingsTab
 from app.gui.theme import apply_theme
 from app.i18n import set_language, tr, translator
@@ -125,6 +126,9 @@ class MainWindow(QMainWindow):
                 widget = AirBrakeTab(context.air_brake, context.sessions, lambda: self.context.settings,
                                      open_wheel_speed_test=lambda: self._open_circuit_for_spn(904),
                                      open_ebs_faults=self._open_ebs_faults)
+            elif key == "reports":
+                widget = ReportsTab(context.reports, context.report_search, context.sessions, context.connection,
+                                    self.hub, lambda: self.context.settings, open_session=self._open_session)
             elif key == "fault_codes":
                 widget = FaultCodesTab(
                     context.connection, context.knowledge, context.snapshots, lambda: self.context.settings
@@ -212,6 +216,15 @@ class MainWindow(QMainWindow):
         circuit_tab = self.tab_widgets["circuit_assistant"]
         if isinstance(circuit_tab, CircuitAssistantTab) and circuit_tab.start_for_spn(spn, fmi):
             self.tabs.setCurrentWidget(circuit_tab)
+
+    def _open_session(self, session_id: int) -> None:
+        """Stage 12: open a session in the Session workspace (from a report)."""
+        test_plan = self.tab_widgets["test_plan"]
+        if isinstance(test_plan, TestPlanTab):
+            index = test_plan.session_combo.findData(session_id)
+            if index >= 0:
+                test_plan.session_combo.setCurrentIndex(index)
+            self.tabs.setCurrentWidget(test_plan)
 
     def _open_ebs_faults(self) -> None:
         """Stage 11: open the Fault codes view filtered to the brake system."""

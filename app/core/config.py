@@ -61,6 +61,11 @@ class AppSettings(BaseModel):
     voltage_thresholds: VoltageThresholds = Field(default_factory=VoltageThresholds)
     #: Stage 07: the one-time safety notice before the first connection to a real adapter was acknowledged.
     real_adapter_notice_shown: bool = False
+    #: Stage 12: workshop identity printed on PDF reports (owner decision D15). Entered here; blank until filled.
+    workshop_name: str = ""
+    workshop_address: str = ""
+    workshop_phone: str = ""
+    workshop_logo_path: str = ""
 
     def updated(self, **changes: Any) -> AppSettings:
         """Return a validated copy with ``changes`` applied (raises ValidationError)."""

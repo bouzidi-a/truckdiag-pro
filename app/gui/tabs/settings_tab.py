@@ -64,6 +64,11 @@ class SettingsTab(QWidget):
         self.stale_help = QLabel()
         self.stale_help.setWordWrap(True)
 
+        self.workshop_name_edit = QLineEdit()
+        self.workshop_address_edit = QLineEdit()
+        self.workshop_phone_edit = QLineEdit()
+        self.workshop_logo_edit = QLineEdit()
+
         self.data_folder_edit = QLineEdit(str(data_dir))
         self.data_folder_edit.setReadOnly(True)
         self.open_folder_button = QPushButton()
@@ -78,6 +83,10 @@ class SettingsTab(QWidget):
         self.theme_label = QLabel()
         self.pressure_label = QLabel()
         self.stale_label = QLabel()
+        self.workshop_name_label = QLabel()
+        self.workshop_address_label = QLabel()
+        self.workshop_phone_label = QLabel()
+        self.workshop_logo_label = QLabel()
         self.data_folder_label = QLabel()
         self._form = QFormLayout()
         self._form.addRow(self.language_label, self.language_combo)
@@ -85,6 +94,10 @@ class SettingsTab(QWidget):
         self._form.addRow(self.pressure_label, self.pressure_combo)
         self._form.addRow(self.stale_label, self.stale_spin)
         self._form.addRow(self.stale_help)
+        self._form.addRow(self.workshop_name_label, self.workshop_name_edit)
+        self._form.addRow(self.workshop_address_label, self.workshop_address_edit)
+        self._form.addRow(self.workshop_phone_label, self.workshop_phone_edit)
+        self._form.addRow(self.workshop_logo_label, self.workshop_logo_edit)
         self._form.addRow(self.data_folder_label, folder_row)
 
         self._form.setHorizontalSpacing(24)
@@ -116,6 +129,14 @@ class SettingsTab(QWidget):
             lambda _i: self._emit({"pressure_unit": self.pressure_combo.currentData()})
         )
         self.stale_spin.valueChanged.connect(lambda value: self._emit({"stale_timeout_s": value}))
+        self.workshop_name_edit.editingFinished.connect(
+            lambda: self._emit({"workshop_name": self.workshop_name_edit.text()}))
+        self.workshop_address_edit.editingFinished.connect(
+            lambda: self._emit({"workshop_address": self.workshop_address_edit.text()}))
+        self.workshop_phone_edit.editingFinished.connect(
+            lambda: self._emit({"workshop_phone": self.workshop_phone_edit.text()}))
+        self.workshop_logo_edit.editingFinished.connect(
+            lambda: self._emit({"workshop_logo_path": self.workshop_logo_edit.text()}))
 
     def set_settings(self, settings: AppSettings) -> None:
         """Show ``settings`` without emitting change events."""
@@ -129,6 +150,13 @@ class SettingsTab(QWidget):
         self.stale_spin.setValue(settings.stale_timeout_s)
         for widget in widgets:
             widget.blockSignals(False)
+        for edit, value in ((self.workshop_name_edit, settings.workshop_name),
+                            (self.workshop_address_edit, settings.workshop_address),
+                            (self.workshop_phone_edit, settings.workshop_phone),
+                            (self.workshop_logo_edit, settings.workshop_logo_path)):
+            edit.blockSignals(True)
+            edit.setText(value)
+            edit.blockSignals(False)
 
     def retranslate_ui(self) -> None:
         self.title.setText(tr("settings.title"))
@@ -136,6 +164,10 @@ class SettingsTab(QWidget):
         self.theme_label.setText(tr("settings.theme"))
         self.pressure_label.setText(tr("settings.pressure_unit"))
         self.stale_label.setText(tr("settings.stale_timeout"))
+        self.workshop_name_label.setText(tr("settings.workshop_name"))
+        self.workshop_address_label.setText(tr("settings.workshop_address"))
+        self.workshop_phone_label.setText(tr("settings.workshop_phone"))
+        self.workshop_logo_label.setText(tr("settings.workshop_logo"))
         self.data_folder_label.setText(tr("settings.data_folder"))
         for index in range(self.theme_combo.count()):
             self.theme_combo.setItemText(index, tr(f"settings.theme.{self.theme_combo.itemData(index)}"))

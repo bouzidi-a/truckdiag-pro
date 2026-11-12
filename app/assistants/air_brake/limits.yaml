@@ -1,0 +1,95 @@
+# TruckDiag Pro air/brake limits (stage 11). Data only (safe YAML, no code).
+# These are TYPICAL WORKSHOP VALUES, not confirmed OEM or legal requirements: every value is
+# requires_oem_verification. The owner must confirm each against the manufacturer's service data and any local
+# legal requirement, and record the source (owner check #2). Pressures in kPa, times in seconds, stroke in mm.
+# Schema: app/assistants/air_brake/limits.py.
+schema_version: 1
+
+build_up:
+  from_kpa:
+    value: 0
+    source: "Typical workshop build-up test start; confirm the exact start pressure with the OEM service data"
+    verification: requires_oem_verification
+  to_kpa:
+    value: 620
+    source: "Typical build-up target (~90 psi); confirm the exact target with the OEM service data"
+    verification: requires_oem_verification
+  max_seconds:
+    value: 180
+    source: "Typical workshop build-up time limit; confirm against the OEM service data and any legal requirement"
+    verification: requires_oem_verification
+
+leak_down:
+  service_released:
+    max_drop_kpa:
+      value: 14
+      source: "Typical released-brake leak-down limit (~2 psi) over the window; confirm with the OEM service data"
+      verification: requires_oem_verification
+    window_seconds:
+      value: 60
+      source: "Typical leak-down measuring window; confirm with the OEM service data"
+      verification: requires_oem_verification
+  service_applied:
+    max_drop_kpa:
+      value: 21
+      source: "Typical applied-brake leak-down limit (~3 psi) over the window; confirm with the OEM service data"
+      verification: requires_oem_verification
+    window_seconds:
+      value: 60
+      source: "Typical leak-down measuring window; confirm with the OEM service data"
+      verification: requires_oem_verification
+
+governor:
+  cut_out:
+    value: {min_kpa: 800, max_kpa: 930, nominal_kpa: 860}
+    source: "Typical governor cut-out window; confirm with the OEM service data"
+    verification: requires_oem_verification
+  cut_in:
+    value: {min_kpa: 655, max_kpa: 760, nominal_kpa: 724}
+    source: "Typical governor cut-in window; confirm with the OEM service data"
+    verification: requires_oem_verification
+
+# Clamp-type brake-chamber maximum applied stroke before adjustment. These are safety-critical: the values below
+# are typical and MUST be confirmed with the chamber manufacturer and any legal inspection standard.
+chambers:
+  T16:
+    label: "Type 16"
+    max_stroke_mm:
+      value: 44.5
+      source: "Typical long/standard-stroke Type 16 limit (~1.75 in); confirm with the chamber manufacturer"
+      verification: requires_oem_verification
+  T20:
+    label: "Type 20"
+    max_stroke_mm:
+      value: 44.5
+      source: "Typical standard-stroke Type 20 limit (~1.75 in); confirm with the chamber manufacturer"
+      verification: requires_oem_verification
+  T24:
+    label: "Type 24"
+    max_stroke_mm:
+      value: 44.5
+      source: "Typical standard-stroke Type 24 limit (~1.75 in); confirm with the chamber manufacturer"
+      verification: requires_oem_verification
+  T24LS:
+    label: "Type 24 long-stroke"
+    max_stroke_mm:
+      value: 51.0
+      source: "Typical long-stroke Type 24 limit (~2.0 in); confirm with the chamber manufacturer"
+      verification: requires_oem_verification
+  T30:
+    label: "Type 30"
+    max_stroke_mm:
+      value: 51.0
+      source: "Typical standard-stroke Type 30 limit (~2.0 in); confirm with the chamber manufacturer"
+      verification: requires_oem_verification
+  T30LS:
+    label: "Type 30 long-stroke"
+    max_stroke_mm:
+      value: 63.5
+      source: "Typical long-stroke Type 30 limit (~2.5 in); confirm with the chamber manufacturer"
+      verification: requires_oem_verification
+
+slack_free_stroke_mm:
+  value: 20.0
+  source: "Typical manual slack-adjuster free-stroke guide; confirm with the OEM service data"
+  verification: requires_oem_verification

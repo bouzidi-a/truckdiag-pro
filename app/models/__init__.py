@@ -1,6 +1,7 @@
 """SQLAlchemy ORM models. Import every model module here so Alembic sees the full metadata."""
 
 from app.models.app_meta import AppMeta
+from app.models.air_brake import AirBrakeTest, BrakeWheelRecord
 from app.models.audit import AuditLog, AuditLogImmutableError
 from app.models.base import Base
 from app.models.can_log import CanLog
@@ -23,8 +24,10 @@ from app.models.scan_snapshot import ScanSnapshot, ScanSnapshotImmutableError
 
 __all__ = [
     "AdapterCableRow",
+    "AirBrakeTest",
     "AppMeta",
     "AuditLog",
+    "BrakeWheelRecord",
     "AuditLogImmutableError",
     "Base",
     "CanLog",

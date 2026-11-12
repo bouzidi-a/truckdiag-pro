@@ -9,6 +9,7 @@ from app.core.config import AppSettings
 from app.services.audit import AuditService
 from app.services.connection import ConnectionManager
 from app.services.connection_profiles import ConnectionProfiles, ConnectorCatalog
+from app.services.air_brake_service import AirBrakeService
 from app.services.circuit_service import CircuitService
 from app.services.db import Database
 from app.services.knowledge_base import KnowledgeBase
@@ -34,3 +35,4 @@ class AppContext:
     sessions: SessionService  # stage 08: diagnostic sessions, workflow, test plans
     profiles_lib: ProfileService  # stage 09: vehicle profiles
     circuits: CircuitService  # stage 10: circuit test assistant
+    air_brake: AirBrakeService  # stage 11: air-system and brake assistant

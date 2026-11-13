@@ -5,6 +5,9 @@ __pycache__/
 build/
 dist/
 
+# Packaging outputs (PyInstaller build/dist above; Inno Setup installer below)
+packaging/Output/
+
 # Environments
 .venv/
 venv/

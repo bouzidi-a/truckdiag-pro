@@ -3,7 +3,7 @@
 All notable changes to TruckDiag Pro are listed here, one section per stage
 (format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
 
-## [1.0.0] — Stage 13 Release: tests, docs, packaging — awaiting owner validation
+## [1.0.0] — 2026-11-13 — Stage 13 Release: tests, docs, packaging
 
 ### Decisions (defaults, owner to confirm)
 - Packaging **PyInstaller one-folder + Inno Setup**; version **1.0.0**; **unsigned** v1 (SmartScreen warning

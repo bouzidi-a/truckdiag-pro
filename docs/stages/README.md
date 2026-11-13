@@ -22,7 +22,7 @@ Connector module request (added later): [../01-connector-module-request.md](../0
 | 10 | Circuit Test Assistant | [stage-10-circuit-test-assistant.md](stage-10-circuit-test-assistant.md) | validated |
 | 11 | Air-system and brake assistant | [stage-11-air-brake-assistant.md](stage-11-air-brake-assistant.md) | validated |
 | 12 | PDF reports and report search | [stage-12-pdf-reports.md](stage-12-pdf-reports.md) | validated |
-| 13 | Release: integration tests, manuals, safety/legal docs, installer | [stage-13-release.md](stage-13-release.md) | in progress |
+| 13 | Release: integration tests, manuals, safety/legal docs, installer | [stage-13-release.md](stage-13-release.md) | validated |
 
 Status values: `not started` → `in progress` → `awaiting owner review` → `validated` (merged to `main`).
 
